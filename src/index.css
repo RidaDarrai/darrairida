@@ -130,7 +130,7 @@ a {
 
 .hero {
   position: relative;
-  min-height: 100vh;
+  min-height: 200vh;
   overflow: hidden;
   background: var(--page-bg);
 }
@@ -140,20 +140,16 @@ a {
   inset: 0;
 }
 
-.hero__content {
-  position: relative;
-  z-index: 1;
-  padding: 12vh 48px 0 7%;
-  max-width: 760px;
-}
-
 .hero__title {
+  position: absolute;
+  z-index: 1;
+  left: 6.5%;
+  top: 6.5%;
   font-family: var(--font-hand);
   font-weight: 700;
   font-size: clamp(56px, 7vw, 96px);
   line-height: 1;
   color: var(--text);
-  margin-bottom: 28px;
 }
 
 :root[data-theme='dark'] .hero__title {
@@ -161,12 +157,26 @@ a {
 }
 
 .hero__text {
+  position: absolute;
+  z-index: 1;
+  left: 12.7%;
+  top: 15%;
+  width: 33.1%;
   font-family: var(--font-hand);
   font-weight: 500;
   font-size: clamp(24px, 2.2vw, 30px);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text);
-  max-width: 640px;
+}
+
+/* Artistic portrait mosaic (the orange box) */
+.hero__portrait {
+  position: absolute;
+  z-index: 1;
+  left: 55.7%;
+  top: 6.1%;
+  width: 39.2%;
+  height: 41.4%;
 }
 
 /* The surface the laser beam lands on (à la Huly hero card) */
@@ -200,8 +210,22 @@ a {
     gap: 28px;
   }
 
-  .hero__content {
-    padding: 8vh 24px 0 24px;
+  .hero__title {
+    position: static;
+    padding: 14vh 24px 0;
+  }
+
+  .hero__text {
+    position: static;
+    width: auto;
+    margin: 28px 24px 0;
+  }
+
+  .hero__portrait {
+    position: static;
+    width: calc(100% - 48px);
+    height: 72vh;
+    margin: 44px auto 0;
   }
 
   .hero__surface {

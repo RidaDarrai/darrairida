@@ -1,0 +1,18 @@
+.slice-portrait {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.slice-portrait canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+}
+
+.slice-portrait.over canvas {
+  cursor: pointer;
+}

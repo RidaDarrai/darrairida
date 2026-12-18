@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 import Header from './components/Header.jsx';
 import LaserFlow from './components/LaserFlow.jsx';
+import SlicePortrait from './components/SlicePortrait.jsx';
 
 const ABOUT_TEXT =
   "I'm a Computer Science engineering student passionate about software development, artificial intelligence, and building practical solutions to real-world problems. I enjoy exploring new technologies, tackling technical challenges, and continuously improving my skills. I'm currently looking for a 4–6 month end-of-studies internship (PFE) where I can contribute, learn, and grow as a software engineer.";
@@ -32,10 +33,11 @@ export default function App() {
           respectReducedMotion={false}
         />
 
-        <div className="hero__content">
-          <h1 className="hero__title">About me :</h1>
-          <p className="hero__text">{ABOUT_TEXT}</p>
-        </div>
+        <h1 className="hero__title">About me :</h1>
+
+        <p className="hero__text">{ABOUT_TEXT}</p>
+
+        <SlicePortrait className="hero__portrait" respectReducedMotion={false} />
 
         <div className="hero__surface" ref={surfaceRef} aria-hidden="true" />
       </section>
