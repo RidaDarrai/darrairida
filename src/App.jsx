@@ -7,13 +7,8 @@ const ABOUT_TEXT =
   "I'm a Computer Science engineering student passionate about software development, artificial intelligence, and building practical solutions to real-world problems. I enjoy exploring new technologies, tackling technical challenges, and continuously improving my skills. I'm currently looking for a 4–6 month end-of-studies internship (PFE) where I can contribute, learn, and grow as a software engineer.";
 
 export default function App() {
-  const [theme, setTheme] = useState('dark');
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
   const surfaceRef = useRef(null);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
 
   useEffect(() => {
     const updateViewportWidth = () => setViewportWidth(window.innerWidth);
@@ -29,7 +24,7 @@ export default function App() {
 
   return (
     <>
-      <Header theme={theme} onToggleTheme={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))} />
+      <Header />
 
       <section className="hero" id="about">
         <LaserFlow
@@ -43,7 +38,6 @@ export default function App() {
           spill={1}
           fog={0.2}
           dust={1.6}
-          theme={theme}
           respectReducedMotion={false}
         />
 
@@ -59,7 +53,7 @@ export default function App() {
           <div className="hero__surface" ref={surfaceRef}>
             <iframe
               className="hero__stack-frame"
-              src="/technical-stack-reviewer.html"
+              src="./technical-stack-reviewer.html"
               title="Interactive technical stack reviewer"
             />
           </div>

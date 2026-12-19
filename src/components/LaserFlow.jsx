@@ -31,7 +31,6 @@ uniform float uAtmosphere;
 uniform vec4 uAmount;
 uniform vec4 uShape;
 uniform vec4 uExtra;
-uniform float uTheme;
 uniform vec3 uTint[16];
 
 #define BEAM uTint[0]
@@ -250,7 +249,7 @@ void main() {
     fog += sideK * 2.2 * surfaceLit * (smoothstep(0.38, 0.72, cloud) - 0.35) * fogMask;
     float smoke = smoothstep(0.3, 0.75, cloud);
     fog += BEAM * 0.35 * exp(-adx / (22.0 * beamWidth)) * (0.35 + 0.9 * smoke) * fogMask * top * drop;
-    col += fog * fogAmount * (1.0 + 1.2 * lens) * mix(1.0, 0.45, uTheme);
+    col += fog * fogAmount * (1.0 + 1.2 * lens);
   }
 
   if (uRevealInfo.y > 0.001 && uLens.w > 0.002) {
@@ -309,17 +308,9 @@ void main() {
   col *= uAmount.x * (1.0 + uIntro.z * 0.9 * exp(-length(vec2(dx, h * 1.6)) / 70.0));
   col *= smoothstep(-0.75, 0.25, sd * uScale);
 
-  vec3 emit = 1.0 - exp(-col * mix(1.0, 0.6, uTheme));
+  vec3 emit = 1.0 - exp(-col);
   float peak = max(emit.r, max(emit.g, emit.b));
-  if (uTheme > 0.5) {
-    float low = min(emit.r, min(emit.g, emit.b));
-    float chroma = peak - low;
-    vec3 hue = (emit - low) / max(chroma, 0.0001);
-    float alpha = clamp(pow(chroma, 1.35) * 1.3, 0.0, 1.0) * 0.9;
-    outColor = vec4((hue * 0.82 + 0.06) * alpha, alpha);
-  } else {
-    outColor = vec4(emit, peak);
-  }
+  outColor = vec4(emit, peak);
 }`;
 
 const TINTS = [
@@ -439,7 +430,6 @@ export const LaserFlow = ({
   revealRadius = 220,
   revealOpacity = 0.6,
   intro = true,
-  theme = 'dark',
   paused = false,
   respectReducedMotion = true,
   dpr,
@@ -471,7 +461,6 @@ export const LaserFlow = ({
     revealRadius: Math.max(1, revealRadius),
     revealOpacity: clamp(revealOpacity, 0, 1),
     intro,
-    theme,
     paused,
     dpr
   };
@@ -524,7 +513,6 @@ export const LaserFlow = ({
         'uAmount',
         'uShape',
         'uExtra',
-        'uTheme',
         'uTint'
       ]);
       gl.bindVertexArray(vao);
@@ -758,7 +746,6 @@ export const LaserFlow = ({
       gl.uniform4f(uniforms.uAmount, s.intensity, s.fog, s.dust, s.streaks);
       gl.uniform4f(uniforms.uShape, s.beamWidth, s.flare, s.spread, s.spill);
       gl.uniform4f(uniforms.uExtra, s.pulse, s.dots, 34.34 + seedValue * 7.31, 11.58 + seedValue * 3.17);
-      gl.uniform1f(uniforms.uTheme, s.theme === 'light' ? 1 : 0);
       gl.uniform3fv(uniforms.uTint, state.tints);
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

@@ -22,8 +22,6 @@ const INSTAGRAM_PATH =
 const MAIL_PATH =
   'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 7.65L20.6 6H3.4L12 11.65zM4 8.32V18h16V8.32l-8 4.98-8-4.98z';
 
-const MOON_PATH = 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z';
-
 const SOCIAL_LINKS = [
   { label: 'GitHub', href: 'https://github.com/', path: GITHUB_PATH },
   { label: 'LinkedIn', href: 'https://linkedin.com/', path: LINKEDIN_PATH },
@@ -31,7 +29,7 @@ const SOCIAL_LINKS = [
   { label: 'Email', href: 'mailto:', path: MAIL_PATH }
 ];
 
-export default function Header({ theme, onToggleTheme }) {
+export default function Header() {
   return (
     <header className="site-header">
       <a className="site-header__logo" href="#top">
@@ -52,14 +50,6 @@ export default function Header({ theme, onToggleTheme }) {
             <Icon path={link.path} />
           </a>
         ))}
-        <button
-          type="button"
-          className="site-header__theme"
-          onClick={onToggleTheme}
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-        >
-          <Icon path={MOON_PATH} />
-        </button>
       </div>
     </header>
   );
