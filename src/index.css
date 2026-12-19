@@ -58,8 +58,11 @@ a {
 .site-header {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  right: auto;
+  /* Match the centered 1284px artboard so the header stays aligned with it. */
+  width: 1284px;
   z-index: 10;
   display: flex;
   align-items: center;
@@ -128,11 +131,23 @@ a {
 
 /* ---------- Hero (About Me + LaserFlow) ---------- */
 
+/* Locked artboard: 1284 x 1988 after enlarging the technical display.
+   Everything inside is positioned against THIS box, so widening or
+   shrinking the browser never moves, stretches or reflows a single piece. */
 .hero {
   position: relative;
-  min-height: 200vh;
+  height: 1988px;
   overflow: hidden;
   background: var(--page-bg);
+}
+
+.hero__stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1284px;
+  height: 100%;
 }
 
 .hero .laser-flow-container {
@@ -140,15 +155,23 @@ a {
   inset: 0;
 }
 
-.hero__title {
+/* Title sits directly above the paragraph, sharing its left edge.
+   top = paragraph top (15% = 266px) - title (80px) - gap (28px) = 158px. */
+.hero__about {
   position: absolute;
   z-index: 1;
-  left: 6.5%;
-  top: 6.5%;
+  left: 12.7%;
+  top: 158px;
+  width: 33.1%;
+}
+
+.hero__title {
   font-family: var(--font-hand);
   font-weight: 700;
-  font-size: clamp(56px, 7vw, 96px);
+  font-size: 80px;
   line-height: 1;
+  margin-bottom: 28px;
+  white-space: nowrap;
   color: var(--text);
 }
 
@@ -157,14 +180,10 @@ a {
 }
 
 .hero__text {
-  position: absolute;
-  z-index: 1;
-  left: 12.7%;
-  top: 15%;
-  width: 33.1%;
+  width: 100%;
   font-family: var(--font-hand);
   font-weight: 500;
-  font-size: clamp(24px, 2.2vw, 30px);
+  font-size: 28.5px;
   line-height: 1.55;
   color: var(--text);
 }
@@ -174,31 +193,45 @@ a {
   position: absolute;
   z-index: 1;
   left: 55.7%;
-  top: 6.1%;
+  top: 108px;
   width: 39.2%;
-  height: 41.4%;
+  height: 733px;
 }
 
 /* The surface the laser beam lands on (à la Huly hero card) */
 .hero__surface {
   position: absolute;
-  left: 18%;
-  right: 28%;
-  top: 58%;
-  bottom: -24px;
+  left: 58px;
+  right: 186px;
+  top: 836px;
+  bottom: 0;
+  overflow: hidden;
   border-radius: 14px;
   background: #0b0b0d;
   border: 1px solid var(--rule);
+}
+
+.hero__stack-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
 }
 
 :root[data-theme='light'] .hero__surface {
   background: var(--surface);
 }
 
-/* ---------- Responsive ---------- */
+/* ---------- Responsive (below the 1284px artboard, stack instead of clip) ---------- */
 
-@media (max-width: 900px) {
+@media (max-width: 1283px) {
   .site-header {
+    left: 0;
+    transform: none;
+    width: 100%;
     padding: 16px 24px;
     flex-wrap: wrap;
   }
@@ -210,15 +243,31 @@ a {
     gap: 28px;
   }
 
-  .hero__title {
+  .hero {
+    height: auto;
+    min-height: 200vh;
+  }
+
+  .hero__stage {
+    position: relative;
+    left: 0;
+    transform: none;
+    width: 100%;
+    height: auto;
+  }
+
+  .hero__about {
     position: static;
+    width: auto;
     padding: 14vh 24px 0;
   }
 
+  .hero__title {
+    white-space: normal;
+  }
+
   .hero__text {
-    position: static;
     width: auto;
-    margin: 28px 24px 0;
   }
 
   .hero__portrait {
@@ -232,5 +281,6 @@ a {
     left: 8%;
     right: 8%;
     top: 62%;
+    bottom: -24px;
   }
 }

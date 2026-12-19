@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>~/stack — Technical Stack Reviewer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JetBrains Mono Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            termBg: '#0b0b0e',
+            termChrome: '#1c1c22',
+            termBorder: '#2a2a33',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0a0a0c;
+      color: #e4e4e7;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbar for terminal body and tab strip */
+    .term-scroll::-webkit-scrollbar {
+      height: 5px;
+      width: 6px;
+    }
+    .term-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .term-scroll::-webkit-scrollbar-thumb {
+      background: #272730;
+      border-radius: 9999px;
+    }
+    .term-scroll::-webkit-scrollbar-thumb:hover {
+      background: #3f3f4e;
+    }
+
+    /* Glowing purple-to-indigo-to-lavender progress bar */
+    .skill-bar-fill {
+      background: linear-gradient(90deg, #6366f1 0%, #a855f7 55%, #c4b5fd 100%);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45), 0 0 4px rgba(196, 181, 253, 0.35);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .skill-row:hover .skill-bar-fill {
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.7), 0 0 6px rgba(196, 181, 253, 0.55);
+      filter: brightness(1.08);
+    }
+
+    /* Blinking terminal block cursor */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1.05s infinite;
+    }
+
+    /* Subtle pulse for LIVE badge */
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(168, 85, 247, 0.9); }
+      50% { opacity: 0.55; box-shadow: 0 0 3px rgba(168, 85, 247, 0.4); }
+    }
+    .live-dot {
+      animation: livePulse 2s ease-in-out infinite;
+    }
+
+    /* Windows Terminal active tab seamless bottom corners */
+    .tab-active {
+      background-color: #0b0b0e;
+      color: #ffffff;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      position: relative;
+      z-index: 2;
+    }
+    .tab-active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background-color: #0b0b0e;
+    }
+
+    .tab-inactive {
+      background-color: transparent;
+      color: #9ca3af;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+    .tab-inactive:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: #e4e4e7;
+    }
+
+    /* Fullscreen toggle state */
+    .window-maximized {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100vh !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    body {
+      display: block !important;
+      padding: 0 !important;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    #terminalWindow {
+      width: 100% !important;
+      max-width: none !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      margin: 0;
+    }
+
+    #terminalBody {
+      height: 0;
+      min-height: 0 !important;
+      max-height: none !important;
+      flex: 1 1 0%;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-2 sm:p-6 md:p-10 antialiased selection:bg-indigo-500/30 selection:text-indigo-100">
+
+  <!-- Main Windows Terminal Window -->
+  <div
+    id="terminalWindow"
+    class="w-full max-w-5xl rounded-xl border border-[#2a2a33] bg-[#0b0b0e] shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col transition-all duration-300"
+  >
+    <!-- Top Windows Terminal Tab Bar -->
+    <header class="bg-[#1c1c22] border-b border-[#2a2a33]/80 flex items-end justify-between select-none pt-1.5 pl-2">
+      <!-- Tabs Container -->
+      <div class="flex items-end gap-0.5 overflow-x-auto term-scroll flex-1 min-w-0 pr-2" id="tabsBar">
+        <!-- Tabs dynamically rendered via JS -->
+      </div>
+
+      <!-- New Tab (+) & Dropdown Menu -->
+      <div class="relative flex items-center mb-1 mr-1 shrink-0">
+        <button
+          id="btnNewTab"
+          title="Reopen closed tab or add category"
+          class="flex items-center justify-center w-8 h-7 rounded-l-md text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
+          aria-label="New Tab"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </button>
+        <div class="w-[1px] h-4 bg-zinc-700/80"></div>
+        <button
+          id="btnDropdown"
+          title="Jump to category"
+          class="flex items-center justify-center w-6 h-7 rounded-r-md text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
+          aria-label="Open tab menu"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div
+          id="tabDropdown"
+          class="hidden absolute right-0 top-9 w-56 rounded-lg border border-[#2f2f3a] bg-[#16161b] shadow-2xl py-1.5 z-50 text-xs"
+        >
+          <div class="px-3 py-1.5 text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">
+            Profiles / Categories
+          </div>
+          <div id="dropdownItems" class="flex flex-col">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Classic Windows Control Buttons -->
+      <div class="hidden sm:flex items-center self-start -mt-1.5 shrink-0">
+        <button
+          id="btnMin"
+          title="Minimize"
+          class="w-11 h-9 flex items-center justify-center text-zinc-400 hover:bg-white/10 hover:text-white transition-colors"
+          aria-label="Minimize"
+        >
+          <svg class="w-3 h-3" viewBox="0 0 12 12" fill="currentColor">
+            <rect x="1" y="6" width="10" height="1" />
+          </svg>
+        </button>
+        <button
+          id="btnMax"
+          title="Maximize / Restore"
+          class="w-11 h-9 flex items-center justify-center text-zinc-400 hover:bg-white/10 hover:text-white transition-colors"
+          aria-label="Maximize"
+        >
+          <svg id="iconMax" class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1">
+            <rect x="1.5" y="1.5" width="9" height="9" />
+          </svg>
+        </button>
+        <button
+          id="btnCloseWin"
+          title="Reset Session"
+          class="w-11 h-9 flex items-center justify-center text-zinc-400 hover:bg-rose-600 hover:text-white transition-colors"
+          aria-label="Close"
+        >
+          <svg class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M2 2l8 8M10 2l-8 8" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sub-header / Path Status Bar -->
+    <div class="flex items-center justify-between px-4 sm:px-6 py-2.5 bg-[#0f0f14] border-b border-[#1f1f27] text-xs">
+      <div class="flex items-center gap-2 text-zinc-400 min-w-0">
+        <span class="hidden sm:inline-flex gap-1.5 mr-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]/80"></span>
+        </span>
+        <span id="statusPath" class="truncate text-zinc-300 font-medium">~/stack/backend.toml</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-purple-400 live-dot"></span>
+        <span class="text-[11px] font-semibold tracking-widest text-purple-300/90">LIVE</span>
+      </div>
+    </div>
+
+    <!-- Terminal Body -->
+    <main id="terminalBody" class="flex-1 p-5 sm:p-7 md:p-8 flex flex-col gap-6 overflow-y-auto term-scroll max-h-[75vh]">
+      <!-- Command Prompt Typing Header -->
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 text-sm sm:text-[15px]">
+          <span class="text-purple-400 font-semibold">$</span>
+          <span id="typedCommand" class="text-zinc-100 font-medium"></span>
+          <span id="typingCaret" class="inline-block w-2 h-4 bg-zinc-300 cursor-blink"></span>
+        </div>
+        <div class="text-xs italic text-zinc-500 pl-4">
+          # read-only · live signals <span id="catSubtitle" class="text-zinc-600"></span>
+        </div>
+      </div>
+
+      <!-- Skill Progress Bars Container -->
+      <section id="skillsContainer" class="space-y-4 py-1">
+        <!-- Skill rows dynamically rendered -->
+      </section>
+
+      <!-- Skill Inspector Detail Line (Click a skill to inspect) -->
+      <div
+        id="skillInspector"
+        class="hidden rounded-lg border border-indigo-500/30 bg-indigo-950/20 px-4 py-2.5 text-xs text-zinc-300 flex items-start sm:items-center justify-between gap-3"
+      >
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-2">
+            <span class="text-indigo-400 font-semibold" id="inspectorName"></span>
+            <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-semibold" id="inspectorLevel"></span>
+          </div>
+          <p class="text-zinc-400 leading-relaxed" id="inspectorNote"></p>
+        </div>
+        <button
+          id="closeInspector"
+          class="text-zinc-500 hover:text-zinc-200 transition-colors shrink-0"
+          title="Dismiss note"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Interactive Terminal Output Log -->
+      <div id="cliLog" class="space-y-2 text-xs text-zinc-400 border-t border-[#1d1d26] pt-4 empty:hidden empty:pt-0 empty:border-t-0"></div>
+
+      <!-- Footer Status & Interactive Prompt -->
+      <footer class="mt-auto pt-3 border-t border-[#1d1d26] space-y-3">
+        <!-- Status Line -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></span>
+            <span class="text-zinc-300">status: <span class="text-purple-300">available q3 2026</span></span>
+          </div>
+          <div class="flex items-center gap-1.5 text-zinc-500">
+            <span>uptime:</span>
+            <span class="text-zinc-300">7 yrs · 4 mo</span>
+            <span class="inline-block w-2 h-3.5 bg-zinc-400/90 ml-0.5 cursor-blink"></span>
+          </div>
+        </div>
+
+        <!-- Working Interactive CLI Input -->
+        <form id="cliForm" class="flex items-center gap-2 text-xs sm:text-sm bg-[#101016] border border-[#23232f] focus-within:border-purple-500/60 rounded-lg px-3 py-2 transition-colors">
+          <label for="cliInput" class="text-indigo-400 font-semibold shrink-0 select-none">PS ~/stack&gt;</label>
+          <input
+            id="cliInput"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="type 'help', 'ls', 'cat frontend', 'clear'..."
+            class="flex-1 bg-transparent text-zinc-100 placeholder-zinc-600 focus:outline-none min-w-0"
+          />
+          <button
+            type="submit"
+            class="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-white/5 hover:bg-purple-500/20 text-zinc-400 hover:text-purple-200 text-[10px] border border-white/10 transition-colors"
+          >
+            Enter ↵
+          </button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Minimized Dock Pill (shown if user clicks minimize) -->
+  <button
+    id="minimizedDock"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1c1c22] border border-[#2e2e3a] shadow-2xl text-xs text-zinc-200 hover:bg-[#25252e] transition-all"
+  >
+    <span class="w-2 h-2 rounded-full bg-purple-400 live-dot"></span>
+    <span>Restore ~/stack Terminal</span>
+  </button>
+
+  <script>
+    // Technical Stack Data (Exact requested categories & skills)
+    const STACK_DATA = {
+      backend: {
+        id: 'backend',
+        label: 'Backend',
+        file: 'backend.toml',
+        icon: 'λ',
+        accent: 'text-indigo-400',
+        subtitle: '— server architectures, APIs & enterprise services',
+        skills: [
+          { name: 'Java / Spring', pct: 95, note: 'Spring Boot, Spring Security, JPA/Hibernate, microservices & REST backends.' },
+          { name: 'C# / .NET', pct: 88, note: 'ASP.NET Core Web APIs, Entity Framework, LINQ & enterprise architectures.' },
+          { name: 'PHP / Symfony', pct: 85, note: 'Symfony bundles, Doctrine ORM, MVC patterns & legacy modernization.' },
+          { name: 'Python', pct: 90, note: 'FastAPI, automation scripts, data pipelines & backend integrations.' },
+          { name: 'API REST / JWT', pct: 93, note: 'OpenAPI specs, stateless JWT auth, OAuth2 flows & rate limiting.' },
+        ],
+      },
+      frontend: {
+        id: 'frontend',
+        label: 'Frontend',
+        file: 'frontend.toml',
+        icon: '◈',
+        accent: 'text-purple-400',
+        subtitle: '— modern reactive interfaces & design systems',
+        skills: [
+          { name: 'React.js', pct: 91, note: 'Hooks, context, performance profiling & reusable component libraries.' },
+          { name: 'TypeScript', pct: 90, note: 'Strict typing, generics, discriminated unions & scalable frontend architecture.' },
+          { name: 'Angular', pct: 84, note: 'RxJS reactive streams, modules/standalone components & enterprise dashboards.' },
+          { name: 'Tailwind CSS', pct: 94, note: 'Responsive layouts, custom design tokens, dark mode & fluid animations.' },
+        ],
+      },
+      data: {
+        id: 'data',
+        label: 'Data/AI',
+        file: 'data-ai.toml',
+        icon: '∑',
+        accent: 'text-violet-400',
+        subtitle: '— data science, machine learning & NLP pipelines',
+        skills: [
+          { name: 'Pandas', pct: 90, note: 'Data wrangling, time-series aggregation, feature engineering & cleaning.' },
+          { name: 'NumPy', pct: 89, note: 'Vectorized computations, matrix operations & numerical modeling.' },
+          { name: 'Matplotlib', pct: 84, note: 'Exploratory plots, diagnostic visuals & custom analytical charts.' },
+          { name: 'Machine Learning (KNN, SVM, K-Means, DBSCAN)', pct: 86, note: 'Supervised classification, clustering, cross-validation & hyperparameter tuning.' },
+          { name: 'Deep Learning (CNN)', pct: 82, note: 'Convolutional neural networks for image classification & feature extraction.' },
+          { name: 'NLP', pct: 83, note: 'Text preprocessing, tokenization, sentiment analysis & embeddings.' },
+        ],
+      },
+      databases: {
+        id: 'databases',
+        label: 'Databases',
+        file: 'databases.toml',
+        icon: '▤',
+        accent: 'text-sky-400',
+        subtitle: '— relational & document storage engines',
+        skills: [
+          { name: 'MySQL', pct: 92, note: 'Schema normalization, indexing strategies, query optimization & transactions.' },
+          { name: 'SQL Server', pct: 87, note: 'T-SQL stored procedures, execution plans & enterprise reporting.' },
+          { name: 'MongoDB', pct: 86, note: 'Document modeling, aggregation pipelines & flexible schema design.' },
+        ],
+      },
+      devops: {
+        id: 'devops',
+        label: 'DevOps & Monitoring',
+        file: 'devops.toml',
+        icon: '⚙',
+        accent: 'text-fuchsia-400',
+        subtitle: '— CI/CD, containers, code quality & observability',
+        skills: [
+          { name: 'Docker', pct: 91, note: 'Multi-stage Dockerfiles, Compose orchestration & isolated dev environments.' },
+          { name: 'Git', pct: 95, note: 'Branching workflows, interactive rebase, PR reviews & release tagging.' },
+          { name: 'Linux', pct: 89, note: 'Shell scripting, systemd, networking diagnostics & server hardening.' },
+          { name: 'Jenkins', pct: 84, note: 'Declarative pipelines, automated builds, test stages & deployment hooks.' },
+          { name: 'SonarQube', pct: 86, note: 'Static code analysis, quality gates, coverage & technical debt tracking.' },
+          { name: 'Grafana', pct: 85, note: 'Real-time dashboards, alerting rules & SLO/SLA visualization.' },
+          { name: 'Prometheus', pct: 84, note: 'Metrics scraping, PromQL queries & service health instrumentation.' },
+        ],
+      },
+    };
+
+    const ALL_ORDER = ['backend', 'frontend', 'data', 'databases', 'devops'];
+
+    // Application State
+    let openTabs = [...ALL_ORDER];
+    let activeTabId = 'backend';
+    let typingTimer = null;
+    let isMaximized = false;
+
+    // DOM References
+    const tabsBar = document.getElementById('tabsBar');
+    const statusPath = document.getElementById('statusPath');
+    const typedCommand = document.getElementById('typedCommand');
+    const catSubtitle = document.getElementById('catSubtitle');
+    const skillsContainer = document.getElementById('skillsContainer');
+    const skillInspector = document.getElementById('skillInspector');
+    const inspectorName = document.getElementById('inspectorName');
+    const inspectorLevel = document.getElementById('inspectorLevel');
+    const inspectorNote = document.getElementById('inspectorNote');
+    const closeInspector = document.getElementById('closeInspector');
+    const btnNewTab = document.getElementById('btnNewTab');
+    const btnDropdown = document.getElementById('btnDropdown');
+    const tabDropdown = document.getElementById('tabDropdown');
+    const dropdownItems = document.getElementById('dropdownItems');
+    const cliForm = document.getElementById('cliForm');
+    const cliInput = document.getElementById('cliInput');
+    const cliLog = document.getElementById('cliLog');
+    const terminalWindow = document.getElementById('terminalWindow');
+    const btnMin = document.getElementById('btnMin');
+    const btnMax = document.getElementById('btnMax');
+    const btnCloseWin = document.getElementById('btnCloseWin');
+    const minimizedDock = document.getElementById('minimizedDock');
+
+    // Render Windows Terminal Tabs
+    function renderTabs() {
+      tabsBar.innerHTML = '';
+      openTabs.forEach((id) => {
+        const isAll = id === 'all';
+        const info = isAll
+          ? { id: 'all', label: 'All Stack', icon: '✦', accent: 'text-amber-300' }
+          : STACK_DATA[id];
+        if (!info) return;
+
+        const isActive = activeTabId === id;
+        const tabEl = document.createElement('div');
+        tabEl.className = `group flex items-center gap-2 px-3.5 py-2 text-xs font-medium cursor-pointer shrink-0 transition-colors max-w-[200px] ${
+          isActive ? 'tab-active font-semibold' : 'tab-inactive'
+        }`;
+        tabEl.setAttribute('role', 'tab');
+        tabEl.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+        tabEl.innerHTML = `
+          <span class="${info.accent} font-mono text-[13px] leading-none">${info.icon}</span>
+          <span class="truncate">${info.label}</span>
+          <button
+            class="close-tab ml-1.5 w-4 h-4 rounded flex items-center justify-center text-zinc-500 hover:bg-white/15 hover:text-zinc-100 opacity-70 group-hover:opacity-100 transition-all"
+            title="Close ${info.label}"
+            aria-label="Close ${info.label}"
+          >
+            ×
+          </button>
+        `;
+
+        // Select tab on click
+        tabEl.addEventListener('click', (e) => {
+          if (e.target.closest('.close-tab')) return;
+          switchTab(id);
+        });
+
+        // Close tab on (×) click
+        tabEl.querySelector('.close-tab').addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeTab(id);
+        });
+
+        tabsBar.appendChild(tabEl);
+      });
+    }
+
+    // Populate Dropdown Menu
+    function renderDropdown() {
+      dropdownItems.innerHTML = '';
+      const entries = [
+        ...ALL_ORDER.map((id) => STACK_DATA[id]),
+        { id: 'all', label: 'All Stack (Overview)', icon: '✦', accent: 'text-amber-300', file: 'all-stack.toml' },
+      ];
+
+      entries.forEach((item) => {
+        const isOpen = openTabs.includes(item.id);
+        const btn = document.createElement('button');
+        btn.className = 'w-full flex items-center justify-between px-3 py-2 text-left text-zinc-300 hover:bg-white/10 hover:text-white transition-colors';
+        btn.innerHTML = `
+          <span class="flex items-center gap-2.5 truncate">
+            <span class="${item.accent} w-4 text-center">${item.icon}</span>
+            <span class="truncate">${item.label}</span>
+          </span>
+          <span class="text-[10px] ${isOpen ? 'text-purple-400' : 'text-zinc-600'}">
+            ${isOpen ? 'open' : '+ open'}
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          if (!openTabs.includes(item.id)) {
+            openTabs.push(item.id);
+          }
+          tabDropdown.classList.add('hidden');
+          switchTab(item.id);
+        });
+        dropdownItems.appendChild(btn);
+      });
+    }
+
+    // Typing Command Animation
+    function typeCommand(text) {
+      if (typingTimer) clearInterval(typingTimer);
+      typedCommand.textContent = '';
+      let idx = 0;
+      typingTimer = setInterval(() => {
+        if (idx < text.length) {
+          typedCommand.textContent += text.charAt(idx);
+          idx++;
+        } else {
+          clearInterval(typingTimer);
+          typingTimer = null;
+        }
+      }, 28);
+    }
+
+    // Switch Active Tab & Animate Skill Bars
+    function switchTab(id) {
+      activeTabId = id;
+      skillInspector.classList.add('hidden');
+      renderTabs();
+
+      if (id === 'all') {
+        statusPath.textContent = '~/stack/all-stack.toml';
+        catSubtitle.textContent = '— complete technical matrix';
+        typeCommand('cat all-stack.toml');
+        const combined = ALL_ORDER.flatMap((key) =>
+          STACK_DATA[key].skills.map((s) => ({ ...s, category: STACK_DATA[key].label }))
+        );
+        renderSkills(combined, true);
+      } else {
+        const data = STACK_DATA[id];
+        if (!data) return;
+        statusPath.textContent = `~/stack/${data.file}`;
+        catSubtitle.textContent = data.subtitle;
+        typeCommand(`cat ${data.file}`);
+        renderSkills(data.skills, false);
+      }
+    }
+
+    // Close a Tab
+    function closeTab(id) {
+      if (openTabs.length === 1) {
+        appendCliLog('warn', 'Cannot close the last open tab. Use "+" to reopen categories.');
+        return;
+      }
+      const idx = openTabs.indexOf(id);
+      openTabs = openTabs.filter((t) => t !== id);
+      if (activeTabId === id) {
+        activeTabId = openTabs[Math.max(0, idx - 1)];
+        switchTab(activeTabId);
+      } else {
+        renderTabs();
+      }
+    }
+
+    // Render Skill Rows with Animated Glow Bars
+    function renderSkills(skills, showCategoryBadge) {
+      skillsContainer.innerHTML = '';
+
+      skills.forEach((skill) => {
+        const row = document.createElement('div');
+        row.className =
+          'skill-row group grid grid-cols-1 sm:grid-cols-[minmax(170px,38%)_1fr_44px] gap-1.5 sm:gap-4 items-center px-2.5 py-2 rounded-lg hover:bg-white/[0.03] cursor-pointer transition-colors';
+        row.title = 'Click to inspect details';
+
+        const catBadge = showCategoryBadge
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-zinc-500 ml-1.5 shrink-0">${skill.category}</span>`
+          : '';
+
+        row.innerHTML = `
+          <div class="flex items-center justify-between sm:justify-start min-w-0">
+            <span class="text-xs sm:text-[13px] text-zinc-300 group-hover:text-white truncate transition-colors">
+              ${skill.name}
+            </span>
+            ${catBadge}
+            <span class="sm:hidden text-xs font-semibold text-purple-300">${skill.pct}%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#1a1a24] overflow-hidden border border-white/[0.04]">
+            <div class="skill-bar-fill h-full rounded-full" style="width: 0%" data-target="${skill.pct}%"></div>
+          </div>
+          <div class="hidden sm:block text-right text-xs font-medium text-zinc-400 group-hover:text-purple-200 transition-colors">
+            ${skill.pct}%
+          </div>
+        `;
+
+        // Click to inspect note
+        row.addEventListener('click', () => {
+          inspectorName.textContent = skill.name;
+          inspectorLevel.textContent = `${skill.pct}% signal`;
+          inspectorNote.textContent = skill.note;
+          skillInspector.classList.remove('hidden');
+        });
+
+        skillsContainer.appendChild(row);
+      });
+
+      // Trigger smooth fill animation on next frame
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          skillsContainer.querySelectorAll('.skill-bar-fill').forEach((bar) => {
+            bar.style.width = bar.dataset.target;
+          });
+        });
+      });
+    }
+
+    // Append message to Interactive CLI Log
+    function appendCliLog(type, message) {
+      const entry = document.createElement('div');
+      const color =
+        type === 'cmd'
+          ? 'text-indigo-300'
+          : type === 'error'
+          ? 'text-rose-400'
+          : type === 'warn'
+          ? 'text-amber-300'
+          : 'text-zinc-400';
+      entry.className = `${color} whitespace-pre-wrap leading-relaxed`;
+      entry.textContent = message;
+      cliLog.appendChild(entry);
+      // Keep last 6 log entries clean
+      while (cliLog.children.length > 6) {
+        cliLog.removeChild(cliLog.firstChild);
+      }
+    }
+
+    // Interactive Command Handler
+    function handleCommand(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+
+      appendCliLog('cmd', `PS ~/stack> ${raw}`);
+
+      if (cmd === 'help') {
+        appendCliLog(
+          'info',
+          'Available commands:\n  ls              List all stack categories\n  cat <name>      Open tab (backend, frontend, data, db, devops, all)\n  clear           Clear terminal output log'
+        );
+      } else if (cmd === 'ls') {
+        appendCliLog('info', 'backend.toml   frontend.toml   data-ai.toml   databases.toml   devops.toml   all-stack.toml');
+      } else if (cmd === 'clear') {
+        cliLog.innerHTML = '';
+      } else if (cmd.startsWith('cat ')) {
+        const arg = cmd.replace('cat ', '').replace('.toml', '').trim();
+        const aliasMap = {
+          backend: 'backend',
+          frontend: 'frontend',
+          data: 'data',
+          'data-ai': 'data',
+          ai: 'data',
+          db: 'databases',
+          database: 'databases',
+          databases: 'databases',
+          devops: 'devops',
+          monitoring: 'devops',
+          all: 'all',
+          'all-stack': 'all',
+        };
+        const target = aliasMap[arg];
+        if (target) {
+          if (!openTabs.includes(target)) openTabs.push(target);
+          switchTab(target);
+        } else {
+          appendCliLog('error', `cat: ${arg}: No such stack profile. Try 'ls' or 'help'.`);
+        }
+      } else {
+        appendCliLog('error', `Command not found: '${raw}'. Type 'help' for available commands.`);
+      }
+    }
+
+    // Event Listeners
+    closeInspector.addEventListener('click', () => skillInspector.classList.add('hidden'));
+
+    btnNewTab.addEventListener('click', () => {
+      // Reopen first closed category, otherwise open All Stack
+      const closed = ALL_ORDER.find((id) => !openTabs.includes(id));
+      if (closed) {
+        openTabs.push(closed);
+        switchTab(closed);
+      } else if (!openTabs.includes('all')) {
+        openTabs.push('all');
+        switchTab('all');
+      } else {
+        tabDropdown.classList.toggle('hidden');
+        renderDropdown();
+      }
+    });
+
+    btnDropdown.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderDropdown();
+      tabDropdown.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!tabDropdown.contains(e.target) && !btnDropdown.contains(e.target)) {
+        tabDropdown.classList.add('hidden');
+      }
+    });
+
+    cliForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleCommand(cliInput.value);
+      cliInput.value = '';
+    });
+
+    // Window Controls
+    btnMax.addEventListener('click', () => {
+      isMaximized = !isMaximized;
+      terminalWindow.classList.toggle('window-maximized', isMaximized);
+    });
+
+    btnMin.addEventListener('click', () => {
+      terminalWindow.classList.add('hidden');
+      minimizedDock.classList.remove('hidden');
+    });
+
+    minimizedDock.addEventListener('click', () => {
+      minimizedDock.classList.add('hidden');
+      terminalWindow.classList.remove('hidden');
+    });
+
+    btnCloseWin.addEventListener('click', () => {
+      openTabs = [...ALL_ORDER];
+      cliLog.innerHTML = '';
+      switchTab('backend');
+      appendCliLog('info', 'Session reset · all stack profiles restored.');
+    });
+
+    // Initialize on load
+    window.onload = function () {
+      switchTab('backend');
+    };
+  </script>
+</body>
+</html>

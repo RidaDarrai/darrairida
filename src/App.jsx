@@ -19,27 +19,38 @@ export default function App() {
       <Header theme={theme} onToggleTheme={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))} />
 
       <section className="hero" id="about">
-        <LaserFlow
-          surfaceRef={surfaceRef}
-          beamPosition={0.62}
-          color="#3847ff"
-          intensity={1.8}
-          flare={1.5}
-          spread={1.5}
-          spill={1}
-          fog={0.2}
-          dust={1.6}
-          theme={theme}
-          respectReducedMotion={false}
-        />
+        {/* Fixed-size artboard (1284 x 1988): every child is positioned inside it,
+            so the composition never shifts when the window is resized. */}
+        <div className="hero__stage">
+          <LaserFlow
+            surfaceRef={surfaceRef}
+            beamPosition={0.62}
+            color="#3847ff"
+            intensity={1.8}
+            flare={1.5}
+            spread={1.5}
+            spill={1}
+            fog={0.2}
+            dust={1.6}
+            theme={theme}
+            respectReducedMotion={false}
+          />
 
-        <h1 className="hero__title">About me :</h1>
+          <div className="hero__about">
+            <h1 className="hero__title">About me :</h1>
+            <p className="hero__text">{ABOUT_TEXT}</p>
+          </div>
 
-        <p className="hero__text">{ABOUT_TEXT}</p>
+          <SlicePortrait className="hero__portrait" respectReducedMotion={false} />
 
-        <SlicePortrait className="hero__portrait" respectReducedMotion={false} />
-
-        <div className="hero__surface" ref={surfaceRef} aria-hidden="true" />
+          <div className="hero__surface" ref={surfaceRef}>
+            <iframe
+              className="hero__stack-frame"
+              src="/technical-stack-reviewer.html"
+              title="Interactive technical stack reviewer"
+            />
+          </div>
+        </div>
       </section>
     </>
   );

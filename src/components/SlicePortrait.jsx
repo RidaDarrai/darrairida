@@ -18,6 +18,7 @@ const ROWS = 6;
 const VOID = -1;
 const BLUE = 10;
 const GESSO = 11;
+const PHOTO_ZOOM = 1.1; // portfolio images scaled 10% inside the mosaic
 const FLIP_DUR = 0.36;
 
 // '.' void, 'g' gesso, 'b' cobalt, 'B' base study, '1'/'2' = base + n (aligned cell)
@@ -425,9 +426,17 @@ export default function SlicePortrait({ className = '', respectReducedMotion = t
       }
       const im = imgs[content];
       if (!im || !im.naturalWidth) return null;
-      const sw = im.naturalWidth / COLS;
-      const sh = im.naturalHeight / ROWS;
-      return { img: im, sx: c * sw, sy: r * sh, sw, sh };
+      // Portfolio photos scaled 10% (PHOTO_ZOOM): sample the study through a
+      // zoom about the image centre. Because it is one global transform shared
+      // by all three studies, neighbouring tiles still line up edge-to-edge
+      // and the face stays continuous across cells and across studies.
+      const cw = im.naturalWidth / COLS;
+      const ch = im.naturalHeight / ROWS;
+      const sw = cw / PHOTO_ZOOM;
+      const sh = ch / PHOTO_ZOOM;
+      const sx = im.naturalWidth / 2 + (c * cw - im.naturalWidth / 2) / PHOTO_ZOOM;
+      const sy = im.naturalHeight / 2 + (r * ch - im.naturalHeight / 2) / PHOTO_ZOOM;
+      return { img: im, sx, sy, sw, sh };
     }
 
     // One tile, possibly mid-flip. phi = rotation away from flat (radians).
