@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import Header from './components/Header.jsx';
 import LaserFlow from './components/LaserFlow.jsx';
 import SlicePortrait from './components/SlicePortrait.jsx';
+import TechIcons from './components/TechIcons.jsx';
 
 const ABOUT_TEXT =
   "I'm a Computer Science engineering student passionate about software development, artificial intelligence, and building practical solutions to real-world problems. I enjoy exploring new technologies, tackling technical challenges, and continuously improving my skills. I'm currently looking for a 4–6 month end-of-studies internship (PFE) where I can contribute, learn, and grow as a software engineer.";
@@ -9,6 +10,7 @@ const ABOUT_TEXT =
 export default function App() {
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
   const surfaceRef = useRef(null);
+  const stackFrameRef = useRef(null);
 
   useEffect(() => {
     const updateViewportWidth = () => setViewportWidth(window.innerWidth);
@@ -53,10 +55,14 @@ export default function App() {
           <div className="hero__surface" ref={surfaceRef}>
             <iframe
               className="hero__stack-frame"
+              ref={stackFrameRef}
               src="./technical-stack-reviewer.html"
               title="Interactive technical stack reviewer"
             />
           </div>
+
+          {/* Floating tech icons that mirror the terminal's active category */}
+          <TechIcons iframeRef={stackFrameRef} />
         </div>
       </section>
     </>
