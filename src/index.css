@@ -55,7 +55,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 20px 48px;
+  padding: 20px var(--header-pad-x, 48px);
   background: transparent;
 }
 
@@ -104,6 +104,142 @@ a {
 
 .site-header__actions a:hover {
   color: var(--text);
+}
+
+/* ---------- Burger + compact panel (below the 1284px artboard) ---------- */
+
+.site-header__menu,
+.site-menu {
+  display: none;
+}
+
+.site-header__menu {
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px -8px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.site-header__menu:hover {
+  color: #ffffff;
+}
+
+.site-header__menu:focus-visible {
+  outline: 1px solid var(--accent-blue-soft);
+  outline-offset: 2px;
+}
+
+.site-header__menu-bars {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 14px;
+}
+
+.site-header__menu-bars i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.24s ease,
+    opacity 0.18s ease;
+}
+
+.site-header__menu-bars i:nth-child(1) {
+  top: 0;
+}
+.site-header__menu-bars i:nth-child(2) {
+  top: 6px;
+}
+.site-header__menu-bars i:nth-child(3) {
+  top: 12px;
+}
+
+.site-header__menu[aria-expanded='true'] .site-header__menu-bars i:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.site-header__menu[aria-expanded='true'] .site-header__menu-bars i:nth-child(2) {
+  opacity: 0;
+}
+.site-header__menu[aria-expanded='true'] .site-header__menu-bars i:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* Sized to its own content — never a full-page overlay. */
+.site-menu {
+  position: absolute;
+  top: 100%;
+  right: var(--header-pad-x, 48px);
+  width: max-content;
+  min-width: 232px;
+  margin-top: 10px;
+  padding: 8px;
+  background: rgba(8, 10, 14, 0.97);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.site-menu[hidden] {
+  display: none;
+}
+
+.site-menu__nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-menu__nav a {
+  padding: 13px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.site-menu__nav a:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.site-menu__rule {
+  height: 1px;
+  margin: 8px 6px;
+  background: var(--rule);
+}
+
+.site-menu__social {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  padding: 12px 8px 8px;
+}
+
+.site-menu__social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: color 0.18s ease;
+}
+
+.site-menu__social a:hover {
+  color: #ffffff;
 }
 
 /* ---------- Hero (About Me + LaserFlow) ---------- */
@@ -375,48 +511,58 @@ a {
    gives its gutters back; it stays on one row until the phone breakpoint. */
 @media (max-width: 1283px) {
   .site-header {
+    --header-pad-x: clamp(20px, 3.4vw, 48px);
     left: 0;
     right: 0;
     transform: none;
     width: auto;
-    padding: 18px clamp(20px, 3.4vw, 48px);
+    padding: 18px var(--header-pad-x);
   }
 
-  .site-header__nav {
-    gap: clamp(20px, 4vw, 56px);
+  /* Both desktop rows collapse into the burger. */
+  .site-header__nav,
+  .site-header__actions {
+    display: none;
+  }
+
+  .site-header__menu {
+    display: inline-flex;
+  }
+
+  .site-menu {
+    display: block;
   }
 }
 
 /* Tablet / phone: leave the artboard entirely and stack naturally, so the
    terminal keeps its real size instead of being scaled down. */
 @media (max-width: 899px) {
+  /* Sticky, translucent bar; the burger replaces the collapsed rows. */
   .site-header {
-    flex-wrap: wrap;
-    padding: 16px 20px;
+    --header-pad-x: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    padding: 12px var(--header-pad-x);
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--rule);
   }
 
   .site-header__logo {
     font-size: 26px;
   }
 
-  .site-header__nav {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-    gap: 18px;
-  }
-
-  .site-header__nav a {
-    white-space: nowrap;
-  }
-
   .hero {
     padding-bottom: 40px;
   }
 
+  /* The header is in normal flow here, so the section no longer has to
+     clear an absolutely-positioned bar. */
   .hero__top {
     display: block;
-    padding: 128px 20px 0;
+    padding: 44px 20px 0;
   }
 
   .hero__about {

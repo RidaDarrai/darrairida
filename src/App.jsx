@@ -40,9 +40,9 @@ export default function App() {
           surfaceRef={surfaceRef}
           beamPosition={beamPosition}
           color="#3847ff"
-          intensity={1.8}
-          flare={1.5}
-          spread={1.5}
+          intensity={1.08}
+          flare={0.8}
+          spread={0.8}
           spill={1}
           fog={0.2}
           dust={1.6}

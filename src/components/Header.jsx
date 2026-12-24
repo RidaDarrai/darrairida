@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+
 const NAV_LINKS = [
   { label: 'About Me', href: '#about' },
   { label: 'Technical Skills', href: '#skills' },
@@ -16,22 +18,39 @@ const GITHUB_PATH =
 const LINKEDIN_PATH =
   'M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z';
 
-const INSTAGRAM_PATH =
-  'M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.12 1.38C1.36 2.67.95 3.34.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.07 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.07-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.12A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm7.85-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0z';
-
 const MAIL_PATH =
   'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 7.65L20.6 6H3.4L12 11.65zM4 8.32V18h16V8.32l-8 4.98-8-4.98z';
 
 const SOCIAL_LINKS = [
   { label: 'GitHub', href: 'https://github.com/', path: GITHUB_PATH },
   { label: 'LinkedIn', href: 'https://linkedin.com/', path: LINKEDIN_PATH },
-  { label: 'Instagram', href: 'https://instagram.com/', path: INSTAGRAM_PATH },
   { label: 'Email', href: 'mailto:', path: MAIL_PATH }
 ];
 
 export default function Header() {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  /* The panel only covers the space it needs, so clicking anywhere outside
+     it (or pressing Esc) dismisses it. */
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (e) => {
+      if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
   return (
-    <header className="site-header">
+    <header className="site-header" ref={rootRef}>
       <a className="site-header__logo" href="#top">
         DARRAI RIDA
       </a>
@@ -50,6 +69,49 @@ export default function Header() {
             <Icon path={link.path} />
           </a>
         ))}
+      </div>
+
+      {/* Burger replaces both rows below the 1284px artboard. */}
+      <button
+        type="button"
+        className="site-header__menu"
+        aria-expanded={open}
+        aria-controls="site-menu"
+        aria-label={open ? 'Close menu' : 'Open menu'}
+        onClick={() => setOpen(v => !v)}
+      >
+        <span className="site-header__menu-bars" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      </button>
+
+      <div className="site-menu" id="site-menu" hidden={!open}>
+        <nav className="site-menu__nav" aria-label="Sections">
+          {NAV_LINKS.map(link => (
+            <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="site-menu__rule" />
+
+        <div className="site-menu__social">
+          {SOCIAL_LINKS.map(link => (
+            <a
+              key={link.label}
+              href={link.href}
+              aria-label={link.label}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setOpen(false)}
+            >
+              <Icon path={link.path} />
+            </a>
+          ))}
+        </div>
       </div>
     </header>
   );
