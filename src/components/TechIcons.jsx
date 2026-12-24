@@ -222,15 +222,18 @@ export default function TechIcons({ iframeRef }) {
     };
 
     /* Pointer events over the iframe never reach the parent document, so
-       forward them (converted to stage coordinates) to the proximity loop —
-       icons keep leaning while the cursor travels across the terminal. */
+       forward them (converted to icon-layer coordinates) to the proximity
+       loop — icons keep leaning while the cursor travels across the
+       terminal. The layer is measured rather than .hero__stage because the
+       artboard can be scaled (--s) and offset from the stage origin. */
     const onDocMove = (e) => {
       const api = pointerApi.current;
-      const stageEl = layerRef.current?.closest('.hero__stage');
-      if (!api || !stageEl) return;
+      const layerEl = layerRef.current;
+      if (!api || !layerEl) return;
+      const k = layerEl.offsetWidth ? layerEl.getBoundingClientRect().width / layerEl.offsetWidth : 1;
       const ir = iframe.getBoundingClientRect();
-      const sr = stageEl.getBoundingClientRect();
-      api.move(ir.left - sr.left + e.clientX, ir.top - sr.top + e.clientY);
+      const lr = layerEl.getBoundingClientRect();
+      api.move((ir.left - lr.left + e.clientX) / k, (ir.top - lr.top + e.clientY) / k);
     };
 
     /* Cursor left the terminal (or the window while over it): reset the lean
@@ -371,8 +374,10 @@ export default function TechIcons({ iframeRef }) {
     };
 
     const onMove = (e) => {
-      const r = stage.getBoundingClientRect();
-      move(e.clientX - r.left, e.clientY - r.top);
+      const r = layer.getBoundingClientRect();
+      // undo the artboard scale so layout coordinates match the icon slots
+      const k = layer.offsetWidth ? r.width / layer.offsetWidth : 1;
+      move((e.clientX - r.left) / k, (e.clientY - r.top) / k);
     };
 
     // the iframe bridge (pointer events inside the terminal) reuses these
