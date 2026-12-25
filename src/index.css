@@ -242,11 +242,11 @@ a {
   color: #ffffff;
 }
 
-/* ---------- Hero (About Me + LaserFlow) ---------- */
+/* ---------- Hero (intro + technical stack) ---------- */
 
 /* Two-part hero:
-   1. .hero__top  — a fluid two-column grid (about | portrait) that reflows
-      with the viewport, huly-style: clamped type, percentage gutters.
+   1. .hero__intro — one focal point: the name in bold, one role line.
+      Huly-style: a single thing to read, the beam is backdrop only.
    2. .hero__board — the hand-placed 1284px artboard (band icons + terminal).
       Its coordinates are curated to the pixel, so instead of reflowing it
       scales as one unit via --s (set from JS) and can never self-overlap. */
@@ -268,69 +268,45 @@ a {
   inset: 0;
 }
 
-/* --- fluid top: text column + portrait column --- */
+/* --- intro: the only thing to read above the fold --- */
 
-.hero__top {
-  display: grid;
-  grid-template-columns: minmax(0, 425fr) minmax(0, 503fr);
-  column-gap: clamp(24px, 9.9%, 127px);
-  /* 12.7% / 5.1% gutters reproduce the original artboard at 1284px and
-     shrink proportionally below it. */
-  padding-inline: clamp(20px, 12.7%, 163px) clamp(20px, 5.1%, 65px);
-  padding-top: clamp(88px, 8.4vw, 108px);
-  align-items: start;
-}
-
-.hero__about {
+.hero__intro {
   position: relative;
   z-index: 1;
-  /* +50px puts the title at y=158 when the top padding is 108px. */
-  padding-top: clamp(24px, 3.9vw, 50px);
+  padding: clamp(96px, 14vh, 168px) clamp(20px, 12.7%, 163px) clamp(28px, 3.5vw, 44px);
 }
 
-.hero__title {
-  font-family: var(--font-hand);
-  font-weight: 700;
-  font-size: clamp(34px, 6.2vw, 80px);
-  line-height: 1;
-  margin-bottom: 28px;
-  white-space: nowrap;
+.hero__name {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-size: clamp(44px, 7.6vw, 96px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
   color: #ffffff;
 }
 
-.hero__text {
-  width: 100%;
-  font-family: var(--font-hand);
+.hero__role {
+  margin-top: clamp(14px, 1.6vw, 22px);
+  font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(17px, 2.22vw, 28.5px);
-  line-height: 1.55;
-  color: var(--text);
-}
-
-/* Portrait keeps the original 503 x 733 proportion via aspect-ratio and
-   must stay `relative`: its canvas is absolutely positioned and would
-   otherwise escape to .hero__stage and cover the whole hero. */
-.hero__portrait {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 503 / 733;
+  font-size: clamp(16px, 1.7vw, 23px);
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
 }
 
 /* --- scaled artboard: terminal + floating icons --- */
 
 /* The artboard's origin is stage y=720 (top of the "free band"), so every
-   curated icon coordinate keeps working after subtracting that offset. */
+   curated icon coordinate keeps working after subtracting that offset.
+   The intro above is now short, so the board simply follows it in flow. */
 .hero__board {
   position: relative;
   left: 50%;
   width: 1284px;
   height: 1226px; /* stage y 720 → 1946 */
-  /* -121px puts the artboard origin back at stage y=720 once the top
-     section is 841px tall (its height at the full 1284px width), which
-     restores the original 1946px hero rhythm exactly. */
-  margin-top: -121px;
+  margin-top: clamp(16px, 2.4vw, 40px);
   /* transform doesn't change layout, so give the scaled height back. */
   margin-bottom: calc(1226px * (var(--s, 1) - 1));
   margin-left: -642px;
@@ -361,6 +337,57 @@ a {
   height: 100%;
   border: 0;
   border-radius: inherit;
+}
+
+/* ---------- About (bio + stamp portrait, below the stack) ---------- */
+
+.about {
+  position: relative;
+  background: var(--page-bg);
+  border-top: 1px solid var(--rule);
+}
+
+/* Same fluid grid as the old hero top (425fr / 503fr) so the column
+   proportions stay consistent across the page; capped at the 1284px
+   rhythm so the portrait doesn't balloon on wide screens. */
+.about__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 425fr) minmax(0, 503fr);
+  column-gap: clamp(24px, 9.9%, 127px);
+  width: min(1284px, 100%);
+  margin: 0 auto;
+  padding: clamp(72px, 10vw, 136px) clamp(20px, 12.7%, 163px) clamp(72px, 10vw, 136px);
+  align-items: start;
+}
+
+.about__title {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: clamp(34px, 6.2vw, 80px);
+  line-height: 1;
+  margin-bottom: 28px;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+.about__copy {
+  width: 100%;
+  font-family: var(--font-hand);
+  font-weight: 500;
+  font-size: clamp(17px, 2.22vw, 28.5px);
+  line-height: 1.55;
+  color: var(--text);
+}
+
+/* Portrait keeps the original 503 x 733 proportion via aspect-ratio and
+   must stay `relative`: its canvas is absolutely positioned and would
+   otherwise escape and cover the section. */
+.about__portrait {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 503 / 733;
 }
 
 /* ---------- Floating tech icons around the terminal ---------- */
@@ -560,30 +587,16 @@ a {
 
   /* The header is in normal flow here, so the section no longer has to
      clear an absolutely-positioned bar. */
-  .hero__top {
-    display: block;
+  .hero__intro {
     padding: 44px 20px 0;
   }
 
-  .hero__about {
-    padding-top: 0;
-  }
-
-  .hero__title {
+  .hero__name {
     font-size: clamp(38px, 12vw, 58px);
-    white-space: normal;
   }
 
-  .hero__text {
-    font-size: clamp(16px, 4.6vw, 22px);
-  }
-
-  .hero__portrait {
-    position: relative;
-    width: min(100%, 440px);
-    height: auto;
-    aspect-ratio: 503 / 733;
-    margin: 36px auto 0;
+  .hero__role {
+    font-size: clamp(15px, 4.2vw, 19px);
   }
 
   /* The artboard unrolls into normal flow: no scale, no offsets. */
@@ -607,38 +620,29 @@ a {
     margin: 0 auto;
   }
 
-  /* No side gutters on small screens: the icons form a compact row
-     above the terminal instead, at reduced size and count. */
+  /* Phone/tablet: no floating icons at all — the terminal is the only
+     element in the stack and nothing competes with the headline. */
   .tech-icons {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: auto;
-    height: auto;
-    order: -1;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
-    padding: 0 20px;
-  }
-
-  .tech-icon {
-    position: relative;
-    left: auto;
-    top: auto;
-    margin: 0;
-    width: 34px;
-    height: 34px;
-    flex: 0 0 auto;
-  }
-
-  .tech-icon:nth-child(n + 9) {
     display: none;
   }
 
-  .tech-icon__label {
-    font-size: 10px;
+  /* About: bio and portrait stack into one column. */
+  .about__inner {
+    display: block;
+    padding: 56px 20px 64px;
+  }
+
+  .about__title {
+    font-size: clamp(34px, 10vw, 52px);
+    white-space: normal;
+  }
+
+  .about__copy {
+    font-size: clamp(16px, 4.6vw, 22px);
+  }
+
+  .about__portrait {
+    width: min(100%, 440px);
+    margin: 36px auto 0;
   }
 }

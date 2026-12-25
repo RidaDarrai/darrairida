@@ -21,10 +21,15 @@ export default function App() {
   }, []);
 
   const artboardWidth = 1284;
+  /* The beam must stay clear of the headline at every width. The name is
+     ~651px wide from the 12.7% gutter (ends near stage x=814), so the beam
+     runs at stage x=924 (0.72 of the artboard) on desktop — which lands at
+     0.82 of the viewport around 880px, matching the full-bleed phone rule
+     and keeping the value continuous across the 1283/1284 boundary. */
   const beamPosition =
-    viewportWidth > artboardWidth
-      ? ((viewportWidth - artboardWidth) / 2 + artboardWidth * 0.62) / viewportWidth
-      : 0.62;
+    viewportWidth <= 899
+      ? 0.82
+      : ((viewportWidth - artboardWidth) / 2 + artboardWidth * 0.72) / viewportWidth;
   /* The hand-placed icon/terminal board keeps its 1284px geometry and is
      scaled down as a single unit on narrower screens, so the curated icon
      slots never collide with the terminal or the about column. */
@@ -34,7 +39,8 @@ export default function App() {
     <>
       <Header />
 
-      <section className="hero" id="about" style={{ '--s': boardScale }}>
+      {/* One focal point: name + role, with the beam as backdrop only. */}
+      <section className="hero" id="top" style={{ '--s': boardScale }}>
         <LaserFlow
           className="hero__laser"
           surfaceRef={surfaceRef}
@@ -50,14 +56,9 @@ export default function App() {
         />
 
         <div className="hero__stage">
-          {/* Fluid top: two columns that reflow with the viewport. */}
-          <div className="hero__top">
-            <div className="hero__about">
-              <h1 className="hero__title">About me :</h1>
-              <p className="hero__text">{ABOUT_TEXT}</p>
-            </div>
-
-            <SlicePortrait className="hero__portrait" respectReducedMotion={false} />
+          <div className="hero__intro">
+            <h1 className="hero__name">DARRAI RIDA</h1>
+            <p className="hero__role">AI &amp; ML undergraduate, full-stack developer</p>
           </div>
 
           {/* Hand-placed artboard (icons + terminal), scaled as one unit. */}
@@ -74,6 +75,18 @@ export default function App() {
             {/* Floating tech icons that mirror the terminal's active category */}
             <TechIcons iframeRef={stackFrameRef} />
           </div>
+        </div>
+      </section>
+
+      {/* Bio + stamp portrait: a quiet single-column section below the stack. */}
+      <section className="about" id="about">
+        <div className="about__inner">
+          <div className="about__text">
+            <h2 className="about__title">About me :</h2>
+            <p className="about__copy">{ABOUT_TEXT}</p>
+          </div>
+
+          <SlicePortrait className="about__portrait" respectReducedMotion={false} />
         </div>
       </section>
     </>
