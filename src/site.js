@@ -41,6 +41,10 @@ export const SITE = {
   note: "(Hiker at heart)",
   footer: "Thanks for stopping by.",
 
+  // The background visitors see first: world, morocco, hike, gym, dev, dots or plain.
+  // The drawings and sets are in src/doodles.js
+  background: "world",
+
   // "Currently" lines: text before the link, the link, text after it
   now: [
     { color: "#67e8f9", before: "Working on ", link: "Voyoger", url: "#p-voyoger", after: "." },
