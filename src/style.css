@@ -57,9 +57,7 @@ img.pic{padding:0}
 .work div.t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px}
 .work h3{font-size:18px;font-weight:500}.work p{color:var(--soft)}
 time{font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--soft);white-space:nowrap}
-.post{display:flex;align-items:center;gap:16px;padding:6px 0;font-size:18px;font-weight:500}
-.post::before{content:"";order:1;flex:1 1 20px;border-top:1px dashed var(--line)}.post time{order:2}.post:hover::before{border-color:var(--ink)}
-.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.photos .pic{aspect-ratio:4/5}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.photos .pic{aspect-ratio:4/5}.wrap.outdoors section{margin-top:0}
 footer{border-top:1px solid var(--line);padding:22px;text-align:center;font-size:14px;color:var(--soft)}
 footer div{display:flex;justify-content:center;gap:4px}footer a{display:grid;place-items:center;width:44px;height:44px}footer svg.i{width:22px;height:22px}
 /* ---- about ---- */
@@ -68,12 +66,11 @@ footer div{display:flex;justify-content:center;gap:4px}footer a{display:grid;pla
 .prose{max-width:620px;margin:auto;padding:88px 24px 96px}.prose h1{font-size:36px;font-weight:600;line-height:1.2;margin-bottom:36px}
 .prose p{font-size:18px;margin-bottom:22px}.prose h2{font-size:21px;margin:34px 0 10px}
 .prose .chips{margin:0 0 28px}.prose .pic{aspect-ratio:16/9;margin-bottom:32px;font-size:26px}.prose .btn{margin:0;background:var(--on);color:var(--onink)}
-/* ---- portfolio and writing browsers ---- */
+/* ---- portfolio browser ---- */
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:8px;padding:5px;margin:8px 0 18px}
 .tabs button{padding:7px;border-radius:6px;font-size:14px;font-weight:500;color:var(--soft)}.tabs button.on{background:var(--on);color:var(--onink)}
 .row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:7px;margin-bottom:4px;font-size:14px;line-height:1.4}
 .row:hover,.row.on{background:var(--chip)}.row b{font-weight:500}.row span.soft{display:block;font-size:13px}
-.year{text-align:right;padding:8px;font-size:14px;font-weight:500;color:var(--soft)}
 .dots{height:100vh;background:radial-gradient(circle,var(--dot) 1px,transparent 1.2px) 0 0/22px 22px}
 /* ---- phone ---- */
 #tabs{display:none}
@@ -86,7 +83,6 @@ footer div{display:flex;justify-content:center;gap:4px}footer a{display:grid;pla
 .open #list,.browse:not(.open) #page{display:none}
 .wrap{padding-top:88px}.wrap section{margin-top:104px}.hero h2{line-height:1.4}
 .cards,.work{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:repeat(2,minmax(0,1fr))}
-.post{flex-wrap:wrap;gap:0 16px;padding:9px 0;font-size:17px}.post::before{display:none}.post span{width:100%}
 .trio{padding-top:48px}.prose{padding-top:52px}.prose h1{font-size:32px}.back{display:inline-flex!important}}
 .back{display:none;align-items:center;gap:6px;min-height:44px;margin:-36px 0 12px;font-size:14px;color:var(--soft)}
 /* The skill rows and the four steps always move, as on the old site; the rest follows the visitor's motion setting. */

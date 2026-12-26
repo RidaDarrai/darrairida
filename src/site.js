@@ -64,8 +64,7 @@ export const SITE = {
 
   personalIntro: ["Personal Projects", "Practical solutions to real-world problems"],
   clientIntro: ["Portfolio", "One line about the work you do for others"], // PLACEHOLDER
-  writingIntro: ["Writing", "One line about what you write"], // PLACEHOLDER
-  photosIntro: ["Photos", "One line about your pictures"], // PLACEHOLDER
+  photosIntro: ["Outdoors", "Hiker at heart, always up for an outdoor adventure"],
 
   // Each id must be unique, lowercase, with dashes. sidebar: true adds a shortcut.
   // category: "ai" lists a project in the Portfolio page's AI tab; all others go in Full Stack.
@@ -167,14 +166,8 @@ export const SITE = {
     ]
   ],
 
-  // PLACEHOLDER. Newest first. date is YEAR-MONTH-DAY.
-  writing: [
-    { id: "first-post", title: "Title of your latest article", date: "2026-11-20", body: ["Your article goes here. Each item in this list is one paragraph.", "## A heading starts with two hashes", "Then the text carries on."] },
-    { id: "second-post", title: "Something you learned recently", date: "2026-06-04", body: ["Your article goes here."] },
-    { id: "third-post", title: "How you built one of your projects", date: "2025-09-15", body: ["Your article goes here."] }
-  ],
-
-  // PLACEHOLDER
+  // PLACEHOLDER: add pictures to assets/photos, import them at the top, then use
+  // { image: yourImport, name: "What the picture shows" }. The home page shows the first four.
   photos: [
     { image: "", color: "#0369a1" }, { image: "", color: "#4d7c0f" }, { image: "", color: "#7c3aed" }, { image: "", color: "#b45309" }
   ],

@@ -9,7 +9,7 @@ const P = {
   home: '<path fill="currentColor" d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',
   about: '<circle cx="12" cy="7.5" r="4"/><path d="M5 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/>',
   portfolio: '<path fill="currentColor" d="M3 12h18v8H3z"/><path d="M5 8h14M7 4h10"/>',
-  writing: '<path d="M4 20l1-5L16 4l4 4L9 19zM13 21h8"/>',
+  outdoors: '<path d="M2 20 9 7l4 7 2.500-4L22 20zM17 5.500v.1"/>',
   out: '<path d="M7 17 17 7M8 7h9v9"/>',
   open: '<path d="M10 5H4v15h15v-6M14 3h7v7M21 3l-9 9"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
@@ -26,14 +26,14 @@ const pic = (o, label = 'Your photo') => o.image ? `<img class="pic" src="${esc(
   : `<div class="pic" style="background:linear-gradient(150deg,color-mix(in srgb,${o.color} 78%,#fff),${o.color} 55%,color-mix(in srgb,${o.color} 65%,#000))">${esc(label)}</div>`;
 const tile = (o, n) => `<span class="ico" style="width:${n}px;height:${n}px;font-size:${n * .42}px;background:${o.color}">${esc(o.name.trim().split(/\s+/).pop()[0])}</span>`;
 const live = o => o.live ? '<i class="live" title="Live"></i>' : '';
-const date = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' });
+const photos = l => `<div class="photos">${l.map(p => pic(p)).join('')}</div>`;
 const sec = ([a, b], html) => `<section><div class="sec"><h2><span class="mark">${esc(a)}</span></h2><p>${esc(b)}</p></div>${html}</section>`;
 // a body item is a paragraph, a "## heading", or a captioned picture
 const shot = s => `<figure><img src="${esc(s.image)}" alt="${esc(s.title)}" loading="lazy"><figcaption><b>${esc(s.title)}.</b> ${esc(s.caption)}</figcaption></figure>`;
 const text = b => b.map(t => t.image ? shot(t) : t.startsWith('## ') ? `<h2>${esc(t.slice(3))}</h2>` : `<p>${esc(t).replace(/==(.+?)==/g, '<span class="mark">$1</span>')}</p>`).join('');
 const socials = S.social.map(s => !s.url ? `<span class="off" role="img" title="Coming soon" aria-label="${esc(s.label)}, coming soon">${ic(s.icon)}</span>` : `<a href="${esc(s.url)}"${ext(s.url)} aria-label="${esc(s.label)}">${ic(s.icon)}</a>`).join('');
 const foot = `<footer><div>${socials}</div>${esc(S.footer)}</footer>`;
-const main = [['home', 'Home'], ['about', 'About'], ['portfolio', 'Portfolio'], ['writing', 'Writing']];
+const main = [['home', 'Home'], ['about', 'About'], ['portfolio', 'Portfolio'], ['outdoors', 'Outdoors']];
 const avatar = S.avatar ? `<img class="avatar" src="${esc(S.avatar)}" alt="">` : `<span class="avatar">${esc(S.name[0])}</span>`;
 
 $('#side').innerHTML = `<a class="brand" href="#home">${avatar}${esc(S.name)}</a><nav aria-label="Sidebar">
@@ -58,8 +58,8 @@ const home = () => `<div class="wrap"><div class="hero"><h1>Hi, I'm <b class="ma
   ${S.process.length ? sec(S.processIntro, processHtml(S.process)) : ''}
   ${S.skills.length ? `<section class="skills"><h2><span class="mark">${esc(S.skillsTitle)}</span></h2>${S.skills.map((r, i) => `<div class="belt"><div class="${i % 2 ? 'rev' : ''}">${[0, 1].map(k => r.map(([f, l]) => `<span title="${esc(l)}"${k ? ' aria-hidden="true"' : ''}><img src="./icons/${f}.svg" alt="${k ? '' : esc(l)}"></span>`).join('')).join('')}</div></div>`).join('')}</section>` : ''}
   ${S.client.length ? sec(S.clientIntro, `<div class="work">${S.client.slice(0, 4).map(p => `<a href="#p-${p.id}">${pic(p, p.name)}<div class="t"><h3>${esc(p.name)}</h3><time>${esc(p.year)}</time></div><p>${esc(p.short)}</p></a>`).join('')}</div><a class="btn" href="#portfolio">See more</a>`) : ''}
-  ${S.writing.length ? sec(S.writingIntro, S.writing.slice(0, 5).map(w => `<a class="post" href="#w-${w.id}"><span>${esc(w.title)}</span><time>${date(w.date)}</time></a>`).join('') + '<a class="btn" href="#writing">Read more</a>') : ''}
-  ${S.photos.length ? sec(S.photosIntro, `<div class="photos">${S.photos.map(p => pic(p)).join('')}</div>`) : ''}</div>${foot}`;
+  ${S.photos.length ? sec(S.photosIntro, photos(S.photos.slice(0, 4)) + '<a class="btn" href="#outdoors">See more</a>') : ''}</div>${foot}`;
+const outdoors = () => `<div class="wrap outdoors">${sec(S.photosIntro, photos(S.photos))}</div>${foot}`;
 const about = () => `<div class="trio">${S.about.photos.map(p => pic(p)).join('')}</div><article class="prose"><h1>${esc(S.about.title)}</h1>${text(S.about.body)}${S.about.button ? `<a class="btn" href="${esc(S.about.button.url)}"${ext(S.about.button.url)}>${esc(S.about.button.label)}</a>` : ''}</article>${foot}`;
 
 const projects = [...S.personal, ...S.client];
@@ -70,13 +70,6 @@ const portfolioList = id => {
   list.innerHTML = listHead('Portfolio', id) + `<div class="tabs">${[['ai', 'AI'], ['fullstack', 'Full Stack']].map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>` +
     projects.filter(p => cat(p) === tab).map(p => `<a class="row ${p.id === id ? 'on' : ''}" href="#p-${p.id}">${tile(p, 44)}<span><b>${esc(p.name)}</b>${live(p)}<span class="soft">${esc(p.short)}</span></span></a>`).join('');
   list.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; portfolioList(id); });
-};
-const writingList = id => {
-  let y = '';
-  list.innerHTML = listHead('Writing', id) + S.writing.map(w => {
-    const n = w.date.slice(0, 4), h = n !== y ? `<div class="year">${n}</div>` : ''; y = n;
-    return h + `<a class="row ${w.id === id ? 'on' : ''}" href="#w-${w.id}"><span><b>${esc(w.title)}</b><span class="soft">${date(w.date)}</span></span></a>`;
-  }).join('');
 };
 // Hand-drawn underlines (rough-notation, built on rough.js), drawn as they scroll into view
 let marks = [], seen;
@@ -93,19 +86,15 @@ const underline = async () => {
 const show = () => {
   let h = location.hash.slice(1) || 'home', key = h, title = '', open = null;
   const proj = h.startsWith('p-') && projects.find(p => 'p-' + p.id === h);
-  const post = h.startsWith('w-') && S.writing.find(w => 'w-' + w.id === h);
   if (proj) { key = 'portfolio'; open = proj.id; title = proj.name; tab = cat(proj); }
-  else if (post) { key = 'writing'; open = post.id; title = post.title; }
   else if (!main.some(m => m[0] === h)) key = 'home';
-  const browse = key === 'portfolio' || key === 'writing';
+  const browse = key === 'portfolio';
   app.className = (browse ? 'browse ' : '') + (open ? 'open' : '');
   list.hidden = !browse;
   if (key === 'portfolio') portfolioList(open);
-  if (key === 'writing') writingList(open);
   const back = `<a class="back" href="#${key}">${ic('back')}Back</a>`;
-  page.innerHTML = key === 'home' ? home() : key === 'about' ? about()
+  page.innerHTML = key === 'home' ? home() : key === 'about' ? about() : key === 'outdoors' ? outdoors()
     : proj ? `<article class="prose">${back}${pic(proj, proj.name)}<h1 style="margin-bottom:12px">${esc(proj.name)}</h1><p class="soft">${esc(proj.short)}</p><div class="chips">${proj.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>${text(proj.body)}${proj.url ? `<a class="btn" href="${esc(proj.url)}"${ext(proj.url)}>Visit project</a>` : ''}</article>`
-    : post ? `<article class="prose">${back}<h1 style="margin-bottom:12px">${esc(post.title)}</h1><p><time>${date(post.date)}</time></p>${text(post.body)}</article>`
     : '<div class="dots"></div>';
   document.querySelectorAll('[data-k]').forEach(a => { a.classList.toggle('on', a.dataset.k === key); a.dataset.k === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   document.title = (title || (key === 'home' ? '' : main.find(m => m[0] === key)[1])) ? `${title || main.find(m => m[0] === key)[1]} - ${S.name}` : S.name;
