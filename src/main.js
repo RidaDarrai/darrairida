@@ -1,7 +1,7 @@
 import './style.css';
 import { annotate } from 'rough-notation';
 import { SITE } from './site.js';
-import { SETS, paint } from './doodles.js';
+import { SETS, paint, lightUp } from './doodles.js';
 import { processHtml, startProcess } from './process.js';
 
 const $ = s => document.querySelector(s), S = SITE, app = $('#app'), list = $('#list'), page = $('#page');
@@ -111,6 +111,7 @@ let bg = S.background;
 try { bg = localStorage.getItem('background') || bg; } catch {}
 if (!Object.hasOwn(SETS, bg)) bg = 'world';
 paint($('#bg'), bg);
+lightUp($('#bg'), $('#lit'));
 bgs.innerHTML = `<header><h2 id="bgs-title">Background</h2><button popovertarget="bgs" popovertargetaction="hide" aria-label="Close">${ic('x')}</button></header><div class="swatches">${Object.entries(SETS).map(([k, v]) => `<button data-bg="${k}" aria-pressed="${k === bg}"><span class="swatch"><i></i></span>${esc(v.label)}</button>`).join('')}</div>`;
 bgs.addEventListener('beforetoggle', () => bgs.querySelectorAll('[data-bg]').forEach(b => paint(b.querySelector('i'), b.dataset.bg, .36)), { once: true });
 bgs.addEventListener('click', e => {
