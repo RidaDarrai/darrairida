@@ -123,6 +123,9 @@ footer div{display:flex;justify-content:center;gap:4px}footer a{display:grid;pla
 /* ---- doodle background: fainter on pages with long text ---- */
 #bg{position:fixed;inset:0;z-index:-1;background:var(--ink);opacity:.1;transition:opacity .4s}
 [data-view=read] #bg{opacity:.055}
+#lit{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#lit svg{position:absolute;overflow:visible;fill:none;stroke:var(--green);stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .8s}
+#lit .on{opacity:.9;transition-duration:.15s}[data-view=read] #lit .on{opacity:.55}
 #bg[data-bg=dots]{opacity:.28}[data-view=read] #bg[data-bg=dots]{opacity:.14}
 #bg[data-bg=plain],.swatch [data-bg=plain]{display:none}
 /* ---- background picker: beside the sidebar, or a bottom sheet on phones ---- */

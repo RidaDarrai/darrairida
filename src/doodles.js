@@ -142,7 +142,7 @@ export const tile = items => {
     }
   };
   spots.forEach((o, i) => {
-    const art = sketch(DOODLES[o.n], i + 1), k = o.size / 100;
+    const art = o.art = sketch(DOODLES[o.n], i + 1), k = o.size / 100;
     put(o, 64, (x, y) => `<g transform="translate(${x} ${y}) rotate(${o.tilt.toFixed(1)}) scale(${k.toFixed(3)}) translate(-50 -50)" stroke-width="${(1.45 / k).toFixed(2)}">${art}</g>`);
   });
   marks.forEach(o => put(o, 12, (x, y) => `<path transform="translate(${x} ${y}) rotate(${o.tilt.toFixed(0)})" d="${o.d}"/>`));
@@ -161,4 +161,46 @@ export const paint = (el, id, scale = 1) => {
   }
   el.dataset.bg = id;
   el.style.webkitMask = el.style.mask = mask;
+};
+
+/* The doodle under the mouse turns green: a coloured copy is drawn exactly on top of it,
+   then fades out once the mouse leaves. */
+export const lightUp = (bg, layer) => {
+  let on = null, key = '';
+  const off = () => {
+    if (!on) return;
+    const old = on;
+    on = null; key = '';
+    old.classList.remove('on');
+    setTimeout(() => old.remove(), 900);
+  };
+  // cards, the sidebar and other solid areas hide the pattern, so nothing lights up behind them
+  const covered = el => {
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      const s = getComputedStyle(el);
+      if (s.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor) || /^(IMG|VIDEO|IFRAME)$/.test(el.tagName)) return true;
+    }
+    return false;
+  };
+  const near = (d, size) => d - size * Math.round(d / size);
+  addEventListener('pointermove', e => {
+    const t = cache[bg.dataset.bg];
+    if (e.pointerType === 'touch' || !t || !SETS[bg.dataset.bg].items || covered(e.target)) return off();
+    let hit = null;
+    for (const [i, o] of t.spots.entries()) {
+      const dx = near(o.x - e.clientX, t.w), dy = near(o.y - e.clientY, t.h);
+      if (Math.hypot(dx, dy) < o.size * .52) { hit = { o, x: e.clientX + dx, y: e.clientY + dy, i }; break; }
+    }
+    if (!hit) return off();
+    const id = [bg.dataset.bg, hit.i, Math.round(hit.x), Math.round(hit.y)].join();
+    if (id === key) return;
+    off();
+    const { o, x, y } = hit, k = o.size / 100;
+    layer.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 100 100" style="left:${x - o.size / 2}px;top:${y - o.size / 2}px;width:${o.size}px;height:${o.size}px;rotate:${o.tilt.toFixed(1)}deg;stroke-width:${(1.45 / k).toFixed(2)}">${o.art}</svg>`);
+    on = layer.lastElementChild;
+    key = id;
+    on.getBoundingClientRect(); // so the fade-in starts from invisible
+    on.classList.add('on');
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', off);
 };
