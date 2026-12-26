@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "rough-notation": "^0.5.1",
+    "roughjs": "^4.6.6"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.0.0",

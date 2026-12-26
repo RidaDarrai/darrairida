@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio template</title>
+<meta name="claude:search" content="A personal portfolio website template with a fixed left sidebar, home page, about page, portfolio browser and writing browser. All text is placeholder, edited in one block of settings. Clean black and white look in Inter, with light and dark modes and a bottom tab bar on phones.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#050505);--side:light-dark(#fafafa,#171717);--card:light-dark(#fafafa,#1c1c1e);--line:light-dark(#e8e8ea,#2a2a2c);--ink:light-dark(#0a0a0a,#fafafa);--soft:light-dark(#58585c,#a5a5aa);--chip:light-dark(#ececef,#2c2c2f);--dot:light-dark(#77777c,#4a4a4e);--on:light-dark(#171717,#f5f5f5);--onink:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.soft{color:var(--soft)}
+/* ---- frame: sidebar, list panel, page ---- */
+#app{display:flex;min-height:100vh}
+#side{width:224px;flex:none;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;background:var(--side);border-right:1px solid var(--line);font-size:14px;font-weight:500}
+.brand{display:flex;align-items:center;gap:12px;padding:14px 20px;font-weight:700}
+.avatar{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--on);color:var(--onink);font-size:12px;font-weight:700;object-fit:cover}
+#side nav{flex:1;overflow-y:auto;padding:12px}
+#side nav a{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:6px;margin-bottom:3px}
+#side nav a:hover{background:var(--chip)}#side nav a.on{background:var(--on);color:var(--onink)}
+#side nav a svg:last-child:not(:first-child){margin-left:auto;width:14px;height:14px;opacity:.6}
+#side h4{margin:20px 8px 8px;font-size:13px;font-weight:600;color:var(--soft)}
+.theme{border-top:1px solid var(--line);height:64px;display:grid;place-items:center;width:100%}
+#list{width:360px;flex:none;height:100vh;position:sticky;top:0;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:0 12px 24px}
+#list[hidden]{display:none}
+#list header{display:flex;align-items:center;gap:8px;height:56px;padding:0 8px;font-size:14px;font-weight:700}
+#list header a{display:grid;place-items:center;width:32px;height:32px;margin-left:-8px}
+#page{flex:1}
+/* ---- tiles and pictures ---- */
+.ico{border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;object-fit:cover}
+.pic{width:100%;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:600;object-fit:cover;overflow:hidden;text-align:center;padding:12px}
+img.pic{padding:0}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-left:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:13px}
+.btn{display:block;width:max-content;margin:36px auto 0;background:var(--chip);padding:9px 16px;border-radius:7px;font-size:14px;font-weight:500}
+/* ---- home ---- */
+.wrap{max-width:1012px;margin:auto;padding:124px 24px 64px}
+.wrap section{margin-top:140px}
+.hero h1{font-size:40px;line-height:1.5;font-weight:400}.hero h1 b{font-weight:700}
+.hero h2{font-size:20px;font-weight:400;margin-top:18px}
+.now{margin-top:72px;font-size:15px}.now p{margin-bottom:12px}
+.now div{display:flex;align-items:baseline;gap:9px;margin-bottom:11px}
+.now i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c);animation:pulse 2.4s infinite;transform:translateY(1px)}
+.now a{border-bottom:1.5px solid var(--c)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
+.sec h2{font-size:20px;font-weight:700}.sec p{font-size:18px;color:var(--soft)}.sec{margin-bottom:38px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 16px 34px;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.card .top{display:flex;justify-content:space-between;margin-bottom:28px}.card .top svg{color:var(--soft)}
+.card h3{font-size:15px;font-weight:600}.card p{font-size:14px;color:var(--soft);margin:2px 0 10px}
+.trust{text-align:center;overflow:hidden}.trust h2{font-size:20px}
+.belt{display:flex;width:max-content;margin-top:36px;animation:belt 30s linear infinite}.belt:hover{animation-play-state:paused}
+.belt span{padding:0 36px;font-size:24px;font-weight:700;color:var(--soft);white-space:nowrap}.belt img{height:44px;margin:0 28px}
+@keyframes belt{to{transform:translateX(-50%)}}
+.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.work .pic{aspect-ratio:16/9;font-size:24px}
+.work div.t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px}
+.work h3{font-size:18px;font-weight:500}.work p{color:var(--soft)}
+time{font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--soft);white-space:nowrap}
+.post{display:flex;align-items:center;gap:16px;padding:6px 0;font-size:18px;font-weight:500}
+.post::before{content:"";order:1;flex:1 1 20px;border-top:1px dashed var(--line)}.post time{order:2}.post:hover::before{border-color:var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.photos .pic{aspect-ratio:4/5}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;font-size:14px;color:var(--soft)}
+footer div{display:flex;justify-content:center;gap:4px}footer a{display:grid;place-items:center;width:44px;height:44px}footer svg.i{width:22px;height:22px}
+/* ---- about ---- */
+.trio{display:grid;grid-template-columns:3fr 4fr 3fr;align-items:center;max-width:1040px;margin:auto;padding:110px 24px 0}
+.trio .pic:nth-child(1){aspect-ratio:6/7}.trio .pic:nth-child(2){aspect-ratio:4/5}.trio .pic:nth-child(3){aspect-ratio:3/2}
+.prose{max-width:620px;margin:auto;padding:88px 24px 96px}.prose h1{font-size:36px;font-weight:600;line-height:1.2;margin-bottom:36px}
+.prose p{font-size:18px;margin-bottom:22px}.prose h2{font-size:21px;margin:34px 0 10px}
+.prose .chips{margin:0 0 28px}.prose .pic{aspect-ratio:16/9;margin-bottom:32px;font-size:26px}.prose .btn{margin:0;background:var(--on);color:var(--onink)}
+/* ---- portfolio and writing browsers ---- */
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:8px;padding:5px;margin:8px 0 18px}
+.tabs button{padding:7px;border-radius:6px;font-size:14px;font-weight:500;color:var(--soft)}.tabs button.on{background:var(--on);color:var(--onink)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:7px;margin-bottom:4px;font-size:14px;line-height:1.4}
+.row:hover,.row.on{background:var(--chip)}.row b{font-weight:500}.row span.soft{display:block;font-size:13px}
+.year{text-align:right;padding:8px;font-size:14px;font-weight:500;color:var(--soft)}
+.dots{height:100vh;background:radial-gradient(circle,var(--dot) 1px,transparent 1.2px) 0 0/22px 22px}
+/* ---- phone ---- */
+#tabs{display:none}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#list{width:290px}}
+@media(max-width:760px){
+#side{display:none}#app{padding-bottom:56px}
+#tabs{display:flex;position:fixed;inset:auto 0 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:5}
+#tabs>*{flex:1;display:grid;place-items:center;height:54px;border-bottom:2px solid transparent}#tabs a.on{border-color:var(--ink)}
+#list{width:100%;height:auto;min-height:calc(100vh - 56px);position:static;border:0}
+.open #list,.browse:not(.open) #page{display:none}
+.wrap{padding-top:88px}.wrap section{margin-top:104px}.hero h2{line-height:1.4}
+.cards,.work{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.post{flex-wrap:wrap;gap:0 16px;padding:9px 0;font-size:17px}.post::before{display:none}.post span{width:100%}
+.trio{padding-top:48px}.prose{padding-top:52px}.prose h1{font-size:32px}.back{display:inline-flex!important}}
+.back{display:none;align-items:center;gap:6px;min-height:44px;margin:-36px 0 12px;font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side"></aside>
+  <aside id="list" hidden></aside>
+  <main id="page"></main>
+</div>
+<nav id="tabs" aria-label="Main"></nav>
+
+<script>
+/* =====================================================================
+   EDIT ONLY THIS BLOCK. Everything on the site comes from here.
+   - image: ""  shows a coloured placeholder. Put a path like
+     "images/me.jpg" to show a real picture.
+   - An empty list [] hides that whole section.
+   ===================================================================== */
+const SITE = {
+  name: "Your Name",
+  firstName: "Name",
+  avatar: "",
+  tagline: "Your role, your hobby, and one more thing.",
+  note: "(A small friendly aside)",
+  footer: "Thanks for stopping by.",
+
+  // "Currently" lines: text before the link, the link, text after it
+  now: [
+    { color: "#67e8f9", before: "Working as a job title at ", link: "Company", url: "#home", after: "." },
+    { color: "#3b82f6", before: "Building ", link: "Project One", url: "#p-project-one", after: " on weekends." },
+    { color: "#10b981", before: "Open to ", link: "freelance work", url: "#about", after: " and collaborations." }
+  ],
+
+  // icon can be: github, linkedin, instagram, x, mail
+  social: [
+    { icon: "x", label: "X", url: "https://x.com" },
+    { icon: "github", label: "GitHub", url: "https://github.com" },
+    { icon: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com" },
+    { icon: "instagram", label: "Instagram", url: "https://www.instagram.com" }
+  ],
+
+  personalIntro: ["Personal Projects", "One line about what you build for fun"],
+  clientIntro: ["Portfolio", "One line about the work you do for others"],
+  writingIntro: ["Writing", "One line about what you write"],
+  photosIntro: ["Photos", "One line about your pictures"],
+
+  // Each id must be unique, lowercase, with dashes. sidebar: true adds a shortcut.
+  personal: [
+    { id: "project-one", name: "Project One", short: "What it does in a few words", color: "#2563eb", image: "", live: true, sidebar: true, tags: ["React", "Active"], url: "",
+      body: ["What the project is and who it is for.", "What you built, which tools you used, and the hardest part.", "What happened next."] },
+    { id: "project-two", name: "Project Two", short: "What it does in a few words", color: "#ea580c", image: "", live: true, sidebar: true, tags: ["Python", "Active"], url: "",
+      body: ["Describe your second project here."] },
+    { id: "project-three", name: "Project Three", short: "What it does in a few words", color: "#16a34a", image: "", live: false, sidebar: false, tags: ["Machine Learning"], url: "",
+      body: ["Describe your third project here."] }
+  ],
+  client: [
+    { id: "client-one", name: "Client Project One", year: "2026", short: "What it was and what you were responsible for.", color: "#1e293b", image: "", tags: ["Web app"], url: "", body: ["The brief, your role and the result."] },
+    { id: "client-two", name: "Client Project Two", year: "2026", short: "What it was and what you were responsible for.", color: "#3730a3", image: "", tags: ["Design"], url: "", body: ["The brief, your role and the result."] },
+    { id: "client-three", name: "Client Project Three", year: "2025", short: "What it was and what you were responsible for.", color: "#0f766e", image: "", tags: ["Mobile"], url: "", body: ["The brief, your role and the result."] },
+    { id: "client-four", name: "Client Project Four", year: "2025", short: "What it was and what you were responsible for.", color: "#9f1239", image: "", tags: ["Branding"], url: "", body: ["The brief, your role and the result."] }
+  ],
+
+  // Only list companies you have really worked with. logo is optional.
+  companiesTitle: "Companies I have worked with",
+  companies: [ { name: "Company A" }, { name: "Company B" }, { name: "Company C" }, { name: "Company D" }, { name: "Company E" } ],
+
+  // Newest first. date is YEAR-MONTH-DAY.
+  writing: [
+    { id: "first-post", title: "Title of your latest article", date: "2026-11-20", body: ["Your article goes here. Each item in this list is one paragraph.", "## A heading starts with two hashes", "Then the text carries on."] },
+    { id: "second-post", title: "Something you learned recently", date: "2026-06-04", body: ["Your article goes here."] },
+    { id: "third-post", title: "How you built one of your projects", date: "2025-09-15", body: ["Your article goes here."] }
+  ],
+
+  photos: [
+    { image: "", color: "#0369a1" }, { image: "", color: "#4d7c0f" }, { image: "", color: "#7c3aed" }, { image: "", color: "#b45309" }
+  ],
+
+  about: {
+    title: "Hi again, I'm Name!",
+    photos: [ { image: "", color: "#404040" }, { image: "", color: "#0369a1" }, { image: "", color: "#b45309" } ],
+    body: ["Who you are, where you live and what you do now.", "What you did before, and how you got here.", "What kind of work you enjoy and how you approach it.", "What you like outside work.", "How people can reach you."]
+  }
+};
+/* ======================= END OF THE PART YOU EDIT ======================= */
+</script>
+
+<script>
+{
+const $ = s => document.querySelector(s), S = SITE, app = $('#app'), list = $('#list'), page = $('#page');
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const P = {
+  home: '<path fill="currentColor" d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',
+  about: '<circle cx="12" cy="7.5" r="4"/><path d="M5 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/>',
+  portfolio: '<path fill="currentColor" d="M3 12h18v8H3z"/><path d="M5 8h14M7 4h10"/>',
+  writing: '<path d="M4 20l1-5L16 4l4 4L9 19zM13 21h8"/>',
+  out: '<path d="M7 17 17 7M8 7h9v9"/>',
+  open: '<path d="M10 5H4v15h15v-6M14 3h7v7M21 3l-9 9"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  x: '<path d="M4 4l16 16M20 4 4 20"/>',
+  github: '<path d="M9 19c-4 1.400-4-2.500-6-3m12 6v-3.900a3.400 3.400 0 0 0-1-2.600c3.200-.4 6.500-1.600 6.500-7A5.400 5.400 0 0 0 19 4.800 5 5 0 0 0 18.900 1S17.700.7 15 2.500a13.400 13.400 0 0 0-7 0C5.300.7 4.100 1 4.100 1A5 5 0 0 0 4 4.800a5.400 5.400 0 0 0-1.500 3.700c0 5.400 3.300 6.600 6.500 7a3.400 3.400 0 0 0-1 2.600V22"/>',
+  linkedin: '<path d="M4 9v11M4 4v.1M10 20V9M10 14a4 4 0 0 1 9 0v6"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500v.1"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.out}</svg>`;
+const ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
+const pic = (o, label = 'Your photo') => o.image ? `<img class="pic" src="${esc(o.image)}" alt="${esc(o.name || '')}">`
+  : `<div class="pic" style="background:linear-gradient(150deg,color-mix(in srgb,${o.color} 78%,#fff),${o.color} 55%,color-mix(in srgb,${o.color} 65%,#000))">${esc(label)}</div>`;
+const tile = (o, n) => `<span class="ico" style="width:${n}px;height:${n}px;font-size:${n * .42}px;background:${o.color}">${esc(o.name.trim().split(/\s+/).pop()[0])}</span>`;
+const live = o => o.live ? '<i class="live" title="Live"></i>' : '';
+const date = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' });
+const sec = ([a, b], html) => `<section><div class="sec"><h2>${esc(a)}</h2><p>${esc(b)}</p></div>${html}</section>`;
+const text = b => b.map(t => t.startsWith('## ') ? `<h2>${esc(t.slice(3))}</h2>` : `<p>${esc(t)}</p>`).join('');
+const socials = S.social.map(s => `<a href="${esc(s.url)}"${ext(s.url)} aria-label="${esc(s.label)}">${ic(s.icon)}</a>`).join('');
+const foot = `<footer><div>${socials}</div>${esc(S.footer)}</footer>`;
+const main = [['home', 'Home'], ['about', 'About'], ['portfolio', 'Portfolio'], ['writing', 'Writing']];
+const avatar = S.avatar ? `<img class="avatar" src="${esc(S.avatar)}" alt="">` : `<span class="avatar">${esc(S.name[0])}</span>`;
+
+$('#side').innerHTML = `<a class="brand" href="#home">${avatar}${esc(S.name)}</a><nav aria-label="Sidebar">
+  ${main.map(([k, l]) => `<a href="#${k}" data-k="${k}">${ic(k)}${l}</a>`).join('')}
+  <h4>Projects</h4>${S.personal.filter(p => p.sidebar).map(p => `<a href="${esc(p.url || '#p-' + p.id)}"${ext(p.url)}>${tile(p, 18)}${esc(p.name)}${ic('out')}</a>`).join('')}
+  <h4>Online</h4>${S.social.map(s => `<a href="${esc(s.url)}"${ext(s.url)}>${ic(s.icon)}${esc(s.label)}${ic('out')}</a>`).join('')}
+  </nav><button class="theme" aria-label="Switch light or dark">${ic('sun')}</button>`;
+$('#tabs').innerHTML = main.map(([k, l]) => `<a href="#${k}" data-k="${k}" aria-label="${l}">${ic(k)}</a>`).join('') + `<button class="theme2" aria-label="Switch light or dark">${ic('sun')}</button>`;
+
+const root = document.documentElement;
+try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch {}
+const flip = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+};
+$('.theme').onclick = $('.theme2').onclick = flip;
+
+const home = () => `<div class="wrap"><div class="hero"><h1>Hi, I'm <b>${esc(S.firstName)}!</b></h1><h2>${esc(S.tagline)}</h2><p class="soft">${esc(S.note)}</p></div>
+  ${S.now.length ? `<div class="now"><p>Currently</p>${S.now.map(n => `<div style="--c:${n.color}"><i></i><span>${esc(n.before)}<a href="${esc(n.url)}"${ext(n.url)}>${esc(n.link)}</a>${esc(n.after)}</span></div>`).join('')}</div>` : ''}
+  ${S.personal.length ? sec(S.personalIntro, `<div class="cards">${S.personal.map(p => `<a class="card" href="#p-${p.id}"><div class="top">${tile(p, 42)}${ic('open')}</div><h3>${esc(p.name)}${live(p)}</h3><p>${esc(p.short)}</p><div class="chips">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`).join('')}</div>`) : ''}
+  ${S.companies.length ? `<section class="trust"><h2>${esc(S.companiesTitle)}</h2><div class="belt">${[0, 1, 2, 3].map(k => S.companies.map(c => c.logo ? `<img src="${esc(c.logo)}" alt="${k ? '' : esc(c.name)}">` : `<span${k ? ' aria-hidden="true"' : ''}>${esc(c.name)}</span>`).join('')).join('')}</div></section>` : ''}
+  ${S.client.length ? sec(S.clientIntro, `<div class="work">${S.client.slice(0, 4).map(p => `<a href="#p-${p.id}">${pic(p, p.name)}<div class="t"><h3>${esc(p.name)}</h3><time>${esc(p.year)}</time></div><p>${esc(p.short)}</p></a>`).join('')}</div><a class="btn" href="#portfolio">See more</a>`) : ''}
+  ${S.writing.length ? sec(S.writingIntro, S.writing.slice(0, 5).map(w => `<a class="post" href="#w-${w.id}"><span>${esc(w.title)}</span><time>${date(w.date)}</time></a>`).join('') + '<a class="btn" href="#writing">Read more</a>') : ''}
+  ${S.photos.length ? sec(S.photosIntro, `<div class="photos">${S.photos.map(p => pic(p)).join('')}</div>`) : ''}</div>${foot}`;
+const about = () => `<div class="trio">${S.about.photos.map(p => pic(p)).join('')}</div><article class="prose"><h1>${esc(S.about.title)}</h1>${text(S.about.body)}</article>${foot}`;
+
+let tab = 'personal';
+const listHead = (t, open) => `<header>${open ? `<a href="#${t.toLowerCase()}" aria-label="Back to ${t}">${ic('back')}</a>` : ''}${t}</header>`;
+const portfolioList = id => {
+  list.innerHTML = listHead('Portfolio', id) + `<div class="tabs">${[['personal', 'Personal'], ['client', 'Commercial']].map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>` +
+    S[tab].map(p => `<a class="row ${p.id === id ? 'on' : ''}" href="#p-${p.id}">${tile(p, 44)}<span><b>${esc(p.name)}</b>${live(p)}<span class="soft">${esc(p.short)}</span></span></a>`).join('');
+  list.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; portfolioList(id); });
+};
+const writingList = id => {
+  let y = '';
+  list.innerHTML = listHead('Writing', id) + S.writing.map(w => {
+    const n = w.date.slice(0, 4), h = n !== y ? `<div class="year">${n}</div>` : ''; y = n;
+    return h + `<a class="row ${w.id === id ? 'on' : ''}" href="#w-${w.id}"><span><b>${esc(w.title)}</b><span class="soft">${date(w.date)}</span></span></a>`;
+  }).join('');
+};
+const show = () => {
+  let h = location.hash.slice(1) || 'home', key = h, title = '', open = null;
+  const proj = h.startsWith('p-') && [...S.personal, ...S.client].find(p => 'p-' + p.id === h);
+  const post = h.startsWith('w-') && S.writing.find(w => 'w-' + w.id === h);
+  if (proj) { key = 'portfolio'; open = proj.id; title = proj.name; tab = S.personal.includes(proj) ? 'personal' : 'client'; }
+  else if (post) { key = 'writing'; open = post.id; title = post.title; }
+  else if (!main.some(m => m[0] === h)) key = 'home';
+  const browse = key === 'portfolio' || key === 'writing';
+  app.className = (browse ? 'browse ' : '') + (open ? 'open' : '');
+  list.hidden = !browse;
+  if (key === 'portfolio') portfolioList(open);
+  if (key === 'writing') writingList(open);
+  const back = `<a class="back" href="#${key}">${ic('back')}Back</a>`;
+  page.innerHTML = key === 'home' ? home() : key === 'about' ? about()
+    : proj ? `<article class="prose">${back}${pic(proj, proj.name)}<h1 style="margin-bottom:12px">${esc(proj.name)}</h1><p class="soft">${esc(proj.short)}</p><div class="chips">${proj.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>${text(proj.body)}${proj.url ? `<a class="btn" href="${esc(proj.url)}"${ext(proj.url)}>Visit project</a>` : ''}</article>`
+    : post ? `<article class="prose">${back}<h1 style="margin-bottom:12px">${esc(post.title)}</h1><p><time>${date(post.date)}</time></p>${text(post.body)}</article>`
+    : '<div class="dots"></div>';
+  document.querySelectorAll('[data-k]').forEach(a => { a.classList.toggle('on', a.dataset.k === key); a.dataset.k === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  document.title = (title || (key === 'home' ? '' : main.find(m => m[0] === key)[1])) ? `${title || main.find(m => m[0] === key)[1]} - ${S.name}` : S.name;
+  scrollTo(0, 0);
+};
+addEventListener('hashchange', show);
+show();
+}
+</script>
+</body>
+</html>
