@@ -33,7 +33,7 @@ const shot = s => `<figure><img src="${esc(s.image)}" alt="${esc(s.title)}" load
 const text = b => b.map(t => t.image ? shot(t) : t.startsWith('## ') ? `<h2>${esc(t.slice(3))}</h2>` : `<p>${esc(t).replace(/==(.+?)==/g, '<span class="mark">$1</span>')}</p>`).join('');
 const socials = S.social.map(s => !s.url ? `<span class="off" role="img" title="Coming soon" aria-label="${esc(s.label)}, coming soon">${ic(s.icon)}</span>` : `<a href="${esc(s.url)}"${ext(s.url)} aria-label="${esc(s.label)}">${ic(s.icon)}</a>`).join('');
 const foot = `<footer><div>${socials}</div>${esc(S.footer)}</footer>`;
-const main = [['home', 'Home'], ['about', 'About'], ['portfolio', 'Portfolio'], ['outdoors', 'Outdoors']];
+const main = [['home', 'Home'], ['about', 'About'], ['portfolio', 'Portfolio'], ...(S.photos.length ? [['outdoors', 'Outdoors']] : [])];
 const avatar = S.avatar ? `<img class="avatar" src="${esc(S.avatar)}" alt="">` : `<span class="avatar">${esc(S.name[0])}</span>`;
 
 $('#side').innerHTML = `<a class="brand" href="#home">${avatar}${esc(S.name)}</a><nav aria-label="Sidebar">

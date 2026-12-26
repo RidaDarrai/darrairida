@@ -166,11 +166,10 @@ export const SITE = {
     ]
   ],
 
-  // PLACEHOLDER: add pictures to assets/photos, import them at the top, then use
+  // Outdoors photos. While this list is empty, the Outdoors tab and home section stay hidden.
+  // Add pictures to assets/photos, import them at the top, then list them here:
   // { image: yourImport, name: "What the picture shows" }. The home page shows the first four.
-  photos: [
-    { image: "", color: "#0369a1" }, { image: "", color: "#4d7c0f" }, { image: "", color: "#7c3aed" }, { image: "", color: "#b45309" }
-  ],
+  photos: [],
 
   about: {
     title: "Hi again, I'm Rida!",
