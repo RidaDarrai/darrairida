@@ -1,6 +1,7 @@
 import './style.css';
 import { annotate } from 'rough-notation';
 import { SITE } from './site.js';
+import { SETS, paint } from './doodles.js';
 import { processHtml, startProcess } from './process.js';
 
 const $ = s => document.querySelector(s), S = SITE, app = $('#app'), list = $('#list'), page = $('#page');
@@ -14,6 +15,7 @@ const P = {
   open: '<path d="M10 5H4v15h15v-6M14 3h7v7M21 3l-9 9"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.600-2.200-.6-1.800.4-2.800 2-2.800H18a3 3 0 0 0 3-3C21 7 17 3 12 3zM7.500 11.500v.1M10 7.500v.1M14.500 7.500v.1M17 11v.1"/>',
   x: '<path d="M4 4l16 16M20 4 4 20"/>',
   github: '<path d="M9 19c-4 1.400-4-2.500-6-3m12 6v-3.900a3.400 3.400 0 0 0-1-2.600c3.200-.4 6.500-1.600 6.500-7A5.400 5.400 0 0 0 19 4.800 5 5 0 0 0 18.900 1S17.700.7 15 2.500a13.400 13.400 0 0 0-7 0C5.300.7 4.100 1 4.100 1A5 5 0 0 0 4 4.800a5.400 5.400 0 0 0-1.500 3.700c0 5.400 3.300 6.600 6.500 7a3.400 3.400 0 0 0-1 2.600V22"/>',
   linkedin: '<path d="M4 9v11M4 4v.1M10 20V9M10 14a4 4 0 0 1 9 0v6"/>',
@@ -40,8 +42,8 @@ $('#side').innerHTML = `<a class="brand" href="#home">${avatar}${esc(S.name)}</a
   ${main.map(([k, l]) => `<a href="#${k}" data-k="${k}">${ic(k)}${l}</a>`).join('')}
   <h4>Projects</h4>${S.personal.filter(p => p.sidebar).map(p => `<a href="${esc(p.url || '#p-' + p.id)}"${ext(p.url)}>${tile(p, 18)}${esc(p.name)}${ic('out')}</a>`).join('')}
   <h4>Online</h4>${S.social.map(s => !s.url ? `<span class="off" title="Coming soon">${ic(s.icon)}${esc(s.label)}</span>` : `<a href="${esc(s.url)}"${ext(s.url)}>${ic(s.icon)}${esc(s.label)}${ic('out')}</a>`).join('')}
-  </nav><button class="theme" aria-label="Switch light or dark">${ic('sun')}</button>`;
-$('#tabs').innerHTML = main.map(([k, l]) => `<a href="#${k}" data-k="${k}" aria-label="${l}">${ic(k)}</a>`).join('') + `<button class="theme2" aria-label="Switch light or dark">${ic('sun')}</button>`;
+  </nav><div class="tools"><button class="theme" aria-label="Switch light or dark" title="Light or dark">${ic('sun')}</button><button popovertarget="bgs" aria-label="Choose a background" title="Background">${ic('palette')}</button></div>`;
+$('#tabs').innerHTML = main.map(([k, l]) => `<a href="#${k}" data-k="${k}" aria-label="${l}">${ic(k)}</a>`).join('') + `<button class="theme2" aria-label="Switch light or dark">${ic('sun')}</button><button popovertarget="bgs" aria-label="Choose a background">${ic('palette')}</button>`;
 
 const root = document.documentElement;
 try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch {}
@@ -91,6 +93,7 @@ const show = () => {
   const browse = key === 'portfolio';
   app.className = (browse ? 'browse ' : '') + (open ? 'open' : '');
   list.hidden = !browse;
+  document.body.dataset.view = key === 'about' || open ? 'read' : 'browse';
   if (key === 'portfolio') portfolioList(open);
   const back = `<a class="back" href="#${key}">${ic('back')}Back</a>`;
   page.innerHTML = key === 'home' ? home() : key === 'about' ? about() : key === 'outdoors' ? outdoors()
@@ -102,5 +105,21 @@ const show = () => {
   startProcess(page);
   underline();
 };
+// Background picker. The choice is remembered on this device.
+const bgs = $('#bgs');
+let bg = S.background;
+try { bg = localStorage.getItem('background') || bg; } catch {}
+if (!Object.hasOwn(SETS, bg)) bg = 'world';
+paint($('#bg'), bg);
+bgs.innerHTML = `<header><h2 id="bgs-title">Background</h2><button popovertarget="bgs" popovertargetaction="hide" aria-label="Close">${ic('x')}</button></header><div class="swatches">${Object.entries(SETS).map(([k, v]) => `<button data-bg="${k}" aria-pressed="${k === bg}"><span class="swatch"><i></i></span>${esc(v.label)}</button>`).join('')}</div>`;
+bgs.addEventListener('beforetoggle', () => bgs.querySelectorAll('[data-bg]').forEach(b => paint(b.querySelector('i'), b.dataset.bg, .36)), { once: true });
+bgs.addEventListener('click', e => {
+  const b = e.target.closest('.swatches [data-bg]');
+  if (!b) return;
+  bg = b.closest('button').dataset.bg;
+  paint($('#bg'), bg);
+  bgs.querySelectorAll('button[data-bg]').forEach(x => x.setAttribute('aria-pressed', x.dataset.bg === bg));
+  try { localStorage.setItem('background', bg); } catch {}
+});
 addEventListener('hashchange', show);
 show();
